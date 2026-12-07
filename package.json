@@ -1,0 +1,15 @@
+{
+  "name": "afm-view",
+  "version": "1.0.0",
+  "description": "Feeling with Forces (AFM-view): a physics-based atomic force microscope simulator and digital twin. The js/ modules run in browsers and in Node.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": "github:Advanced-EM/AFM-view",
+  "homepage": "https://advanced-em.github.io/AFM-view/",
+  "scripts": {
+    "test": "node tests/core.mjs && node tests/feedback.mjs && node tests/analyses.mjs && node tests/scenarios.mjs && node tests/voice.mjs",
+    "serve": "python3 -m http.server 8771",
+    "stamp": "node tools/stamp.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

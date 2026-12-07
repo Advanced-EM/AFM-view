@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feeling with Forces</title>
+<meta name="description" content="An interactive atomic force microscope and digital twin: contact, tapping, PeakForce, lateral force, HarmoniX, force volume, torsional resonance, TUNA and conductive AFM, SCM, SSRM, PFM, MFM, EFM, surface potential and nanolithography, with a real feedback loop, training tasks, Python scripting and AI agents.">
+<meta name="theme-color" content="#05070a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=202612071920">
+<script type="importmap">
+{
+ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "./js/acquire.js": "./js/acquire.js?v=202612071920",
+  "./js/agent.js": "./js/agent.js?v=202612071920",
+  "./js/analyze.js": "./js/analyze.js?v=202612071920",
+  "./js/components.js": "./js/components.js?v=202612071920",
+  "./js/config.js": "./js/config.js?v=202612071920",
+  "./js/explain.js": "./js/explain.js?v=202612071920",
+  "./js/export.js": "./js/export.js?v=202612071920",
+  "./js/fft.js": "./js/fft.js?v=202612071920",
+  "./js/ide.js": "./js/ide.js?v=202612071920",
+  "./js/main.js": "./js/main.js?v=202612071920",
+  "./js/modes.js": "./js/modes.js?v=202612071920",
+  "./js/npy.js": "./js/npy.js?v=202612071920",
+  "./js/ops.js": "./js/ops.js?v=202612071920",
+  "./js/physics.js": "./js/physics.js?v=202612071920",
+  "./js/profile.js": "./js/profile.js?v=202612071920",
+  "./js/render2d.js": "./js/render2d.js?v=202612071920",
+  "./js/scenarios.js": "./js/scenarios.js?v=202612071920",
+  "./js/scene3d.js": "./js/scene3d.js?v=202612071920",
+  "./js/scripting.js": "./js/scripting.js?v=202612071920",
+  "./js/sim.js": "./js/sim.js?v=202612071920",
+  "./js/state.js": "./js/state.js?v=202612071920",
+  "./js/telemetry.js": "./js/telemetry.js?v=202612071920",
+  "./js/voice.js": "./js/voice.js?v=202612071920"
+ }
+}
+</script>
+</head>
+<body>
+<div class="stage">
+<canvas id="gl" aria-label="3D cutaway of an atomic force microscope"></canvas>
+<div id="labels"></div>
+</div>
+
+<header class="hero">
+  <p class="eyebrow">Interactive exhibit · Atomic force microscopy</p>
+  <h1>Feeling <em>with Forces</em></h1>
+  <p class="lede">A working atomic force microscope. A sharp tip on a tiny spring traces a surface line by line, and a feedback loop turns the forces it feels into height, stiffness, friction, current, magnetism and potential. <span class="hint">Click any label on the instrument for the physics behind it.</span></p>
+  <div class="support"><a id="btnCoffee" class="spill coffee" target="_blank" rel="noopener" hidden><span aria-hidden="true">☕</span> Buy me a coffee</a><button id="btnNews" class="spill" type="button"><span aria-hidden="true">✉</span> Subscribe for news</button><a id="btnTem" class="spill" target="_blank" rel="noopener"><span aria-hidden="true">◎</span> Sibling exhibits: TEM</a><a id="btnSem" class="spill" target="_blank" rel="noopener">SEM</a><a id="btnFib" class="spill" target="_blank" rel="noopener">FIB</a></div>
+</header>
+
+<nav class="modes" aria-label="Operating mode"></nav>
+<div id="tourCap" class="tourcap" hidden></div>
+<div id="newsModal" class="modal" hidden><div class="card"><button class="close" aria-label="Close">×</button><p class="eyebrow">News</p><h2>Follow <em>the exhibits</em></h2><div id="newsBody"></div></div></div>
+<aside id="comp" class="card comp" hidden><button class="close" aria-label="Close">×</button><button class="speak" id="compSpeak" title="Listen" aria-label="Listen to this component"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w2" d="M18.3 6.5a8 8 0 0 1 0 11"/></svg></button><div class="compBody"></div></aside>
+
+<section class="card explain">
+  <button class="fold" data-fold="L" title="Hide this panel ([)" aria-label="Hide the explanation panel">‹</button>
+  <p class="eyebrow">What you are looking at<button class="speak" id="infoSpeak" title="Listen" aria-label="Listen to this mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w2" d="M18.3 6.5a8 8 0 0 1 0 11"/></svg></button></p>
+  <h2 id="infoTitle"></h2>
+  <div id="infoBody" class="body"></div>
+  <button id="infoMore" class="more" hidden>Read more</button>
+  <div id="change" class="change" hidden></div>
+  <div id="infoStats" class="stats"></div>
+</section>
+
+<form id="cmdBar" class="card cmdbar" hidden autocomplete="off" role="search" aria-label="Commands"><span aria-hidden="true">›</span><input id="cmdInput" list="cmdList" type="text" placeholder="Type a command or a question   ( / )" aria-label="Command or question" spellcheck="false"><datalist id="cmdList"></datalist><kbd>/</kbd></form>
+<section class="card detector">
+  <div class="dhead">
+    <span class="dot"></span><span id="detTitle"></span><span id="status" class="status"></span>
+    <span class="sp"></span><span id="secTitle" class="muted"></span>
+    <span class="dicons">
+      <button id="btnAcquire" class="acq" title="Acquire (I)" aria-label="Acquire: record the scan as it is now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Acquire</span></button>
+      <button id="btnGallery" title="Acquisitions" aria-label="Acquisitions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5.5" width="13" height="11" rx="1.5"/><path d="M7.5 19.5h13v-11"/></svg><i id="acqCount" hidden></i></button>
+      <button id="btnExpand" title="Enlarge the results (X)" aria-label="Enlarge the results panel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+      <button id="btnPopout" title="Open the results in a separate window" aria-label="Open the results in a separate window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 4h7v7M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    </span>
+  </div>
+  <div class="dbody">
+    <canvas id="detMain" aria-label="Scan image"></canvas>
+    <canvas id="detSec" aria-label="Scope trace and mode plot"></canvas>
+  </div>
+</section>
+
+<button id="tabL" class="foldtab left" data-fold="L" title="Show the explanation ([)" aria-label="Show the explanation panel">Info ›</button>
+<button id="tabR" class="foldtab right" data-fold="R" title="Show the controls (])" aria-label="Show the controls panel">‹ Controls</button>
+<aside class="card controls">
+  <div class="chead"><p class="eyebrow">Controls</p><div class="icons">
+    <button id="btnAI" title="AI mode: type or say commands, ask the agent (/)" aria-label="AI mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 5.2A2.6 2.6 0 0 0 6.6 6.6a2.7 2.7 0 0 0-2 3.6 2.8 2.8 0 0 0 .4 4.6 2.7 2.7 0 0 0 3 3.3 2.6 2.6 0 0 0 3.2 1.1V5.2Z"/><path d="M12.8 5.2a2.6 2.6 0 0 1 4.6 1.4 2.7 2.7 0 0 1 2 3.6 2.8 2.8 0 0 1-.4 4.6 2.7 2.7 0 0 1-3 3.3 2.6 2.6 0 0 1-3.2 1.1V5.2Z"/><path d="M8.2 10.5c.9 0 1.6.6 1.6 1.4M15.8 10.5c-.9 0-1.6.6-1.6 1.4M8.6 15c.7-.4 1.6-.3 2 .3M15.4 15c-.7-.4-1.6-.3-2 .3"/></svg></button>
+    <button id="btnMic" title="Hold to talk (M)" aria-label="Hold to give a voice command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5M9 20.5h6"/></svg></button>
+    <button id="btnScript" title="Python scripting (P)" aria-label="Python scripting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/></svg></button>
+    <button id="btnTrain" class="train" title="Training mode (T)" aria-label="Training mode: operator tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>Training</span></button>
+    <button id="btnLabels" title="Labels (L)" aria-label="Toggle labels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="btnNarrate" title="Auto-narrate (N)" aria-label="Narrate automatically" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg></button>
+    <button id="btnFull" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="fold" data-fold="R" title="Hide the controls (])" aria-label="Hide the controls panel">›</button>
+    <button id="btnHelp" title="About" aria-label="About this exhibit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></button>
+  </div></div>
+  <div class="clarity">
+    <button data-v="edu"><b>Educational clarity</b><small>Quiet, no drift</small></button>
+    <button data-v="real"><b>Physically realistic</b><small>Noise and thermal drift</small></button>
+  </div>
+  <div id="controlsBody"></div>
+</aside>
+
+<div id="help" class="modal" hidden>
+  <div class="card">
+    <button class="close" aria-label="Close">×</button>
+    <p class="eyebrow">About this exhibit</p>
+    <h2>How to <em>drive it</em></h2>
+    <ul>
+      <li><b>Drag</b> the 3D instrument to orbit, scroll to zoom. <b>Click a label</b> for its instrument-physics card. The keys along the top row (<kbd>`</kbd> <kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd> and <kbd>\</kbd> <kbd>;</kbd> <kbd>'</kbd>) switch modes, <kbd>Space</kbd> withdraws or engages the tip, <kbd>C</kbd> toggles clarity, <kbd>L</kbd> labels, <kbd>R</kbd> resets the view, <kbd>X</kbd> enlarges the results (the button next to it opens them in a separate window), <kbd>I</kbd> acquires, <kbd>N</kbd> turns auto-narration on or off, <kbd>[</kbd> and <kbd>]</kbd> hide or show the explanation and the controls.</li>
+      <li><b>The image</b> builds line by line, trace and retrace, as on the instrument. <b>Drag</b> it to move the scan, <b>scroll</b> to change the scan size, <b>click</b> to place the cursor for force curves, I–V curves and switching loops. Changing a gain or the setpoint acts on the next line; changing the scan size or the probe starts a new frame.</li>
+      <li><b>The feedback loop is real.</b> Integral and proportional gain, setpoint, scan rate and scan size decide how well the tip follows the surface. Watch trace and retrace in the scope and the error channel: low gains smear edges, high gains overshoot, ring and oscillate.</li>
+      <li><b>Probes</b> differ from their box labels. Forces and moduli are computed with the spring constant, deflection sensitivity and tip radius <i>in use</i>; calibrate them (force curve on a hard surface, thermal tune, nanoparticles) to make the numbers true.</li>
+      <li><b>Lithography</b> (key <kbd>'</kbd>): draw a path on the image, then write it by force, by bias, or push nanoparticles along it.</li>
+      <li><b>AI mode</b> (brain button, or <kbd>/</kbd>): type commands such as "tapping mode", "scan size 5 microns", "integral gain 3", "show the phase", "measure the step height". <b>Voice:</b> hold <kbd>M</kbd> or the microphone and speak the same commands (the browser's speech recognition; in Chrome and Edge on Google's or Microsoft's servers). With an AI agent connected (Controls → Voice and agent), questions get spoken answers.</li>
+      <li><b>Python</b> (terminal button, or <kbd>P</kbd>): script the microscope with NumPy in the browser; the same script runs on a desktop, headless or driving this exhibit.</li>
+      <li><b>Training</b> (button, or <kbd>T</kbd>): align the laser and tune the lever, tune the feedback, calibrate a probe, measure a modulus. Each hides the answer; with your consent the session is recorded (anonymous) and can be downloaded.</li>
+      <li><b>Digital twin</b> (bottom of the controls): an instrument profile (scanner range, calibration, noise, drift), with a large-sample, tip-scanning AFM as the default; calibrate the scanner on the grating, save sessions, export every channel as NumPy <code>.npz</code>.</li>
+    </ul>
+    <p class="eyebrow">What is computed, and how</p>
+    <p><b>One forward model, three stages.</b> (1) <b>Surface and tip:</b> each specimen is a procedural model of height, material and electrical or magnetic properties, sampled at the scan's pixel pitch and dilated by the tip (a sphere on a cone), giving the surface the tip can reach. (2) <b>The cantilever:</b> for the dynamic modes the driven lever, m q̈ + c q̇ + k q = F<sub>d</sub> cos ωt + F<sub>ts</sub>, is integrated against a DMT contact (Hertz repulsion, van der Waals attraction matched to the pull-off force, viscous loss in the contact) across the range of tip–sample distances; its steady amplitude, phase, peak force and dissipation are tabulated for each material and drive. Contact and PeakForce use the static force–distance law. (3) <b>The raster:</b> X advances through trace and retrace in time while the detector signal (with the lever's response time), a PI controller and a second-order Z actuator are stepped together, so parachuting, overshoot at cliffs, ringing and oscillation come from the loop itself.</p>
+    <p><b>Mode signals</b> are computed at the force or distance the loop actually reached: phase from the energy lost per tap; DMT modulus, adhesion, deformation and dissipation from the force curve (through the calibration in use); friction from the load and the scan direction, with atomic stick–slip on graphite; Fowler–Nordheim and direct tunnelling through oxides; spreading resistance under a plastic diamond contact; dC/dV from the depletion of the carriers; piezoresponse from d₃₃ and the polarisation; magnetic and electrostatic force gradients in the lift pass, low-pass filtered by the lift height in Fourier space; the Kelvin potential from the work functions, screened as in air.</p>
+    <p class="muted">Simplifications: one flexural mode and one contact branch, effective detector and gain mappings, a simplified scanner; the specimens are procedural and material constants are textbook values. Trends, length scales, the behaviour of the feedback and the metrology are right; absolute values are illustrative. The modes are those of a large-sample, tip-scanning AFM of the Bruker Dimension Icon class. The sibling exhibits are <a id="temLink" target="_blank" rel="noopener">Seeing with Electrons (TEM-view)</a>, Scanning with Electrons (SEM-view) and Sculpting with Ions (FIB-view).</p>
+    <p class="muted">© 2026 Roberto dos Reis · Version 1.0.0 · <a href="https://github.com/Advanced-EM/AFM-view/releases" target="_blank" rel="noopener">release notes</a> · <a href="https://github.com/Advanced-EM/AFM-view" target="_blank" rel="noopener">source</a></p>
+  </div>
+</div>
+
+<div id="gallery" class="modal" hidden><div class="card"><button class="close" aria-label="Close">×</button><div class="gBody"></div></div></div>
+<input id="fileReplay" type="file" accept=".json,application/json" hidden>
+<input id="fileSession" type="file" accept=".json,application/json" hidden>
+
+<script type="module" src="js/main.js?v=202612071920"></script>
+</body>
+</html>

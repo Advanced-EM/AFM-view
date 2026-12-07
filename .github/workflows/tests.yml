@@ -1,0 +1,26 @@
+# The simulator's own checks on every push and pull request: every mode headless, the feedback loop, every analysis
+# against the truth, the training tasks, the command grammar, the Python package (headless) and the MCP server.
+# (The steps for parts that live in their own folders are skipped while those folders or their tests are missing.)
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Simulator
+        run: node tests/core.mjs && node tests/feedback.mjs && node tests/analyses.mjs && node tests/scenarios.mjs
+      - name: Command grammar
+        if: ${{ hashFiles('tests/voice.mjs') != '' }}
+        run: node tests/voice.mjs
+      - name: Python package (headless)
+        if: ${{ hashFiles('tools/afmview-py/tests/**/*.py') != '' }}
+        run: pip install numpy pytest && python -m pytest -q tools/afmview-py/tests
+        env: { PYTHONPATH: tools/afmview-py }
+      - name: MCP server
+        if: ${{ hashFiles('tools/afmview-mcp/test.mjs') != '' }}
+        run: cd tools/afmview-mcp && (if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi) && node test.mjs

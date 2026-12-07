@@ -1,0 +1,12 @@
+{
+  "name": "Feeling with Forces · AFM-view",
+  "short_name": "AFM-view",
+  "description": "A physics-based atomic force microscope in your browser.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#06080b",
+  "theme_color": "#06080b",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
