@@ -2,7 +2,7 @@
 # against the truth, the training tasks, the command grammar, the Python package (headless) and the MCP server.
 # (The steps for parts that live in their own folders are skipped while those folders or their tests are missing.)
 name: tests
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 jobs:
   test:
     runs-on: ubuntu-latest
