@@ -131,7 +131,7 @@ export class Sim {
     for (let j = 0; j < n; j += 8) for (let i = 0; i < n; i += 4) { const h = probe(i, j); if (h < lo) lo = h; if (h > hi) hi = h; }
     let rr = 0; const relief = Math.min(hi - lo, 400);
     while (P.tipProfile(rr, pr.R, pr.half) < relief && rr < 12 * px) rr += px;
-    const K = Math.min(12, Math.round(rr / px)), m = n + 2 * K, raw = new Float32Array(m * m);
+    const K = sp.measured ? 0 : Math.min(12, Math.round(rr / px)), m = n + 2 * K, raw = new Float32Array(m * m); // a measured surface is already dilated by the tip that scanned it
     const A = (this.aux = { n, px, K, fx, fy, H: new Float32Array(n * n), Ht: new Float32Array(n * n), mi: new Uint8Array(n * n), lat: new Float32Array(n * n), edge: new Uint8Array(n * n), M: new Float32Array(n * n), dop: new Float32Array(n * n), pg: new Float32Array(n * n), tox: new Float32Array(n * n), used: {} });
     for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
       raw[j * m + i] = probe(i - K, j - K);
@@ -230,7 +230,7 @@ export class Sim {
     const k = pr.k, sR = Math.sqrt(pr.R);
     // settings as the instrument truly applies them
     const A0 = this.freeAmp, Asp = S.rsp * S.a0 * cal.crS, Fset = (mode === 'ssrm' ? S.ssrmF * 1000 : S.setF) * cal.crF;
-    const Ki = S.igain * KI_GAIN, Kp = S.pgain * KP_GAIN;
+    const gs = pf.gain ?? 1, Ki = S.igain * KI_GAIN * gs, Kp = S.pgain * KP_GAIN * gs; // the profile's gain scale: this instrument's gain numbers in the twin's
     const tauDet = fam === 'tap' ? P.ampTau(pr.f0, pr.Q) + 4e-5 : fam === 'tr' ? P.ampTau(pr.ft, pr.Q * 2.5) + 4e-5 : fam === 'pft' ? 0.5 / (S.pfFreq * 1e3) : 8e-6;
     const tline = 0.5 / S.rate, dt = Math.min(DT_MAX, 0.35 / Math.max(1, Ki), tline / n / 2), nsub = Math.max(2, Math.round(tline / n / dt)), h = tline / n / nsub;
     const aDet = 1 - Math.exp(-h / tauDet);
@@ -263,7 +263,7 @@ export class Sim {
     let osc = 0, off = 0, sat = 0, attr = 0, errAcc = 0, prevErr = 0, ring = 0, flat = 0, calm = 0, defAcc = 0;
     const ivAmp = P.AMPS[S.amp] ?? P.AMPS[10], cond = P.CONDUCTIVE(pr);
     const tiltX = Math.tan(this.spec.tilt[0] * P.DEG) * 1000 * A.fx / n, tiltY = Math.tan(this.spec.tilt[1] * P.DEG) * 1000 * A.fy / n, bow = pf.bow * (S.fov / 100) ** 2 * 2;
-    const vj = (j + 0.5) / n - 0.5;
+    const vj = (j + 0.5) / n - 0.5, measured = !!this.spec.measured; // a measured surface carries its own tilt and bow
 
     for (let pass = 0; pass < 2; pass++) {
       const dirn = pass === 0 ? 1 : -1;
@@ -273,7 +273,7 @@ export class Sim {
         const xi = i + (hyst ? dirn * -hyst * n * 4 * u * (1 - u) : 0), q = row + clamp(Math.round(xi + dpx), 0, n - 1), T = mt[A.mi[q]];
         let sig = 0, gap = 0, F = 0, zAcc = 0, eAcc = 0, zz = 0, zb = 0, h0 = 0, h1 = 0;
         for (let b = 0; b < nsub; b++) {
-          const hs = hAt(xi + (dirn * (b + 1 - nsub)) / nsub);
+          const hs = hAt(xi + (dirn * (b + 0.5 - nsub / 2)) / nsub); // across the pixel's own width, whichever way the tip travels
           gap = L.z - hs; if (b === 0) h0 = hs; h1 = hs;
           if (!engaged) sig = sp;
           else if (fam === 'tap') { const f = apdIdx(T.apd, gap); sig = f < 0 ? A0 : Math.max(0, apdGet(T.apd.A, f, T.apd)); }
@@ -307,7 +307,7 @@ export class Sim {
         if (err * prevErr < 0) osc++;
         prevErr = err; errAcc += err * err;
         // what the height sensor reports: the actuator position, plus the scanner's background and its noise
-        const bg = tiltX * (i - n / 2) + tiltY * (j - n / 2) + bow * ((u - 0.5) ** 2 + vj * vj);
+        const bg = measured ? 0 : tiltX * (i - n / 2) + tiltY * (j - n / 2) + bow * ((u - 0.5) ** 2 + vj * vj);
         const hgt = (engaged ? zAcc / nsub : 0) / pf.zCal + bg + lineNoise + P.gauss() * pf.zNoise * noiseK;
         ch.height[pass][q0(row, i)] = hgt; sc.h[pass][i] = hgt;
         let c2 = null;

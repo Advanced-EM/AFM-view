@@ -1,5 +1,5 @@
 # The simulator's own checks on every push and pull request: every mode headless, the feedback loop, every analysis
-# against the truth, the training tasks, the command grammar, the Python package (headless), the MCP server and the instrument connector.
+# against the truth, the training tasks, the command grammar, the reader for measured scans and the calibration against them, the Python package (headless), the MCP server and the instrument connector.
 # (The steps for parts that live in their own folders are skipped while those folders or their tests are missing.)
 name: tests
 on: [push, pull_request, workflow_dispatch]
@@ -14,6 +14,9 @@ jobs:
         with: { python-version: '3.11' }
       - name: Simulator
         run: node tests/core.mjs && node tests/feedback.mjs && node tests/analyses.mjs && node tests/scenarios.mjs
+      - name: Measured scans and calibration
+        if: ${{ hashFiles('tests/calibrate.mjs') != '' }}
+        run: node tests/calibrate.mjs
       - name: Command grammar
         if: ${{ hashFiles('tests/voice.mjs') != '' }}
         run: node tests/voice.mjs

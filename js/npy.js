@@ -56,3 +56,17 @@ export function zip(files) { // files: [{ name, bytes }]
   return out;
 }
 export const jsonBytes = (o) => enc.encode(JSON.stringify(o, null, 1));
+
+// the files of a .npz (or any zip with stored entries): { name: ArrayBuffer }
+export function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), out = {};
+  let p = 0;
+  while (p + 30 <= u8.length && dv.getUint32(p, true) === 0x04034b50) {
+    const method = dv.getUint16(p + 8, true), size = dv.getUint32(p + 18, true), nlen = dv.getUint16(p + 26, true), xlen = dv.getUint16(p + 28, true);
+    const name = new TextDecoder().decode(u8.slice(p + 30, p + 30 + nlen)), start = p + 30 + nlen + xlen;
+    if (method !== 0) throw new Error('compressed .npz entries are not supported');
+    out[name] = buf.slice(start, start + size);
+    p = start + size;
+  }
+  return out;
+}

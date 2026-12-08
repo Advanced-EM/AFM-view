@@ -18,6 +18,7 @@ import { PythonIDE } from './ide.js';
 import { Scenarios, SCENARIOS, redact } from './scenarios.js';
 import { AGENT, LINKS, SUPPORT } from './config.js';
 import { openConnect } from './connect.js';
+import { openMeasured } from './fitui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = O.clamp;
@@ -40,7 +41,7 @@ const nm = (v) => `${R2.num(v)} nm`;
 
 const CONTROLS = [
   { sec: 'The specimen' },
-  { chips: 'spec', dynOpts: () => (SPEC_FOR[S.mode] ?? Object.keys(P.SPECIMENS)).map((k) => [k, P.SPECIMENS[k].short]) },
+  { chips: 'spec', dynOpts: () => (SPEC_FOR[S.mode] ? [...SPEC_FOR[S.mode], ...(P.SPECIMENS.measured ? ['measured'] : [])] : Object.keys(P.SPECIMENS)).map((k) => [k, P.SPECIMENS[k].short]) },
   { pFn: () => sim.spec.name },
 
   { sec: 'The probe' },
@@ -142,6 +143,8 @@ const CONTROLS = [
   { buttons: [['exportData', 'Export data (.npz)'], ['exportProfile', 'Export profile']] },
   { p: 'Connect a real AFM through a small local service at the instrument (tools/connect): the twin mirrors its settings, sends it these within the limits its owner set, has it scan, and compares the frame with its own prediction.' },
   { buttons: [['connect', 'Connections…']] },
+  { p: 'Load scans measured on the instrument (NanoScope .spm, or .npz): the twin scans the surface under them, its feedback gain scale and height noise are fitted to them, and the calibrated twin looks for faster settings.' },
+  { buttons: [['measured', 'Measured scans…']] },
   { sec: 'Instrument readout' },
   { table: true },
 ];
@@ -314,6 +317,7 @@ function action(id) {
   if (id === 'lastSession') { if (scn.lastSession) scn.downloadSession(scn.lastSession); else flashChange('No recorded session yet', 'Run a training task with recording on, then download it here.'); }
   if (id === 'ide') ide.toggle();
   if (id === 'agent') { if (agent.connected || agent.status === 'connecting') agent.disconnect(); else agent.connect(); }
+  if (id === 'measured') openMeasured({ S, sim, runOp, download, setProfile: (p) => setProfile(p, 'profile'), locked: () => !!scn.active, notify: (t) => flashChange('Measured scan', esc(t)) });
   if (id === 'connect') openConnect({ S, sim, download, runOp, locked: () => !!scn.active, notify: (t) => flashChange('Instrument link', esc(t)) });
   if (id === 'saveSession') saveSession();
   if (id === 'loadSession') $('#fileSession').click();
@@ -394,6 +398,7 @@ function updateTwin() {
   const rows = [['Scanner', esc(pr.scanner)], ['Range', `${pr.xyRange} µm XY · ${pr.zRange} µm Z`], ['Height noise', `${R2.num(pr.zNoise * 1000)} pm RMS`], ['Lateral drift', `${R2.num(pr.drift)} nm/min`],
     ['Position sensors', pr.closedLoop ? 'closed loop' : `open loop, hysteresis ${Math.round(pr.hyst * 100)} %`],
     ['X / Y / Z calibration', hid ?? `${pr.xCal.toFixed(3)} / ${pr.yCal.toFixed(3)} / ${pr.zCal.toFixed(3)}`],
+    ['Feedback gain scale', `${R2.num(pr.gain ?? 1)}${pr.calibrated?.gain ? ' ✓ fitted to measured scans' : ''}`],
     ['Probe: k', `${R2.num(c.k)} N/m${S.calK == null ? ' (nominal)' : ' ✓'}`], ['Probe: sensitivity', `${R2.num(c.s)} nm/V${S.calS == null ? ' (nominal)' : ' ✓'}`]];
   tb.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
 }

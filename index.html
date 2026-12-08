@@ -11,36 +11,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612080340">
+<link rel="stylesheet" href="css/style.css?v=202612080608">
 <script type="importmap">
 {
  "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-  "./js/acquire.js": "./js/acquire.js?v=202612080340",
-  "./js/agent.js": "./js/agent.js?v=202612080340",
-  "./js/analyze.js": "./js/analyze.js?v=202612080340",
-  "./js/components.js": "./js/components.js?v=202612080340",
-  "./js/config.js": "./js/config.js?v=202612080340",
-  "./js/connect.js": "./js/connect.js?v=202612080340",
-  "./js/explain.js": "./js/explain.js?v=202612080340",
-  "./js/export.js": "./js/export.js?v=202612080340",
-  "./js/fft.js": "./js/fft.js?v=202612080340",
-  "./js/ide.js": "./js/ide.js?v=202612080340",
-  "./js/main.js": "./js/main.js?v=202612080340",
-  "./js/modes.js": "./js/modes.js?v=202612080340",
-  "./js/npy.js": "./js/npy.js?v=202612080340",
-  "./js/ops.js": "./js/ops.js?v=202612080340",
-  "./js/physics.js": "./js/physics.js?v=202612080340",
-  "./js/profile.js": "./js/profile.js?v=202612080340",
-  "./js/render2d.js": "./js/render2d.js?v=202612080340",
-  "./js/scenarios.js": "./js/scenarios.js?v=202612080340",
-  "./js/scene3d.js": "./js/scene3d.js?v=202612080340",
-  "./js/scripting.js": "./js/scripting.js?v=202612080340",
-  "./js/sim.js": "./js/sim.js?v=202612080340",
-  "./js/state.js": "./js/state.js?v=202612080340",
-  "./js/telemetry.js": "./js/telemetry.js?v=202612080340",
-  "./js/voice.js": "./js/voice.js?v=202612080340"
+  "./js/acquire.js": "./js/acquire.js?v=202612080608",
+  "./js/agent.js": "./js/agent.js?v=202612080608",
+  "./js/analyze.js": "./js/analyze.js?v=202612080608",
+  "./js/calibrate.js": "./js/calibrate.js?v=202612080608",
+  "./js/components.js": "./js/components.js?v=202612080608",
+  "./js/config.js": "./js/config.js?v=202612080608",
+  "./js/connect.js": "./js/connect.js?v=202612080608",
+  "./js/explain.js": "./js/explain.js?v=202612080608",
+  "./js/export.js": "./js/export.js?v=202612080608",
+  "./js/fft.js": "./js/fft.js?v=202612080608",
+  "./js/fitui.js": "./js/fitui.js?v=202612080608",
+  "./js/ide.js": "./js/ide.js?v=202612080608",
+  "./js/main.js": "./js/main.js?v=202612080608",
+  "./js/measured.js": "./js/measured.js?v=202612080608",
+  "./js/modes.js": "./js/modes.js?v=202612080608",
+  "./js/nanoscope.js": "./js/nanoscope.js?v=202612080608",
+  "./js/npy.js": "./js/npy.js?v=202612080608",
+  "./js/ops.js": "./js/ops.js?v=202612080608",
+  "./js/physics.js": "./js/physics.js?v=202612080608",
+  "./js/profile.js": "./js/profile.js?v=202612080608",
+  "./js/render2d.js": "./js/render2d.js?v=202612080608",
+  "./js/scenarios.js": "./js/scenarios.js?v=202612080608",
+  "./js/scene3d.js": "./js/scene3d.js?v=202612080608",
+  "./js/scripting.js": "./js/scripting.js?v=202612080608",
+  "./js/sim.js": "./js/sim.js?v=202612080608",
+  "./js/state.js": "./js/state.js?v=202612080608",
+  "./js/telemetry.js": "./js/telemetry.js?v=202612080608",
+  "./js/voice.js": "./js/voice.js?v=202612080608"
  }
 }
 </script>
@@ -128,6 +132,7 @@
       <li><b>Training</b> (button, or <kbd>T</kbd>): align the laser and tune the lever, tune the feedback, calibrate a probe, measure a modulus. Each hides the answer; with your consent the session is recorded (anonymous) and can be downloaded.</li>
       <li><b>Digital twin</b> (bottom of the controls): an instrument profile (scanner range, calibration, noise, drift), with a large-sample, tip-scanning AFM as the default; calibrate the scanner on the grating, save sessions, export every channel as NumPy <code>.npz</code>.</li>
       <li><b>Connections</b> (in Digital twin): a real AFM joins through a small local service at the instrument (<code>afmview-connect serve</code>, in <code>tools/connect</code>). The twin mirrors its settings, sends it yours within the limits its owner set, has it scan, and shows the frame beside its own prediction. Driving needs the pairing token from the service's terminal; <b>Stop</b> (withdraw the tip) always works.</li>
+      <li><b>Measured scans</b> (in Digital twin): load scans from the instrument (NanoScope <code>.spm</code>, or <code>.npz</code>). The twin scans the surface under each one at the settings it was taken with; its feedback <b>gain scale</b> is fitted until its trace − retrace difference matches the measured one, and the height noise is read from the data. The calibrated twin then looks for the fastest scan rate and gains that keep the height as close to the surface as your scan did. From a terminal: <code>node tools/calibrate.mjs scans/*.spm</code>.</li>
     </ul>
     <p class="eyebrow">What is computed, and how</p>
     <p><b>One forward model, three stages.</b> (1) <b>Surface and tip:</b> each specimen is a procedural model of height, material and electrical or magnetic properties, sampled at the scan's pixel pitch and dilated by the tip (a sphere on a cone), giving the surface the tip can reach. (2) <b>The cantilever:</b> for the dynamic modes the driven lever, m q̈ + c q̇ + k q = F<sub>d</sub> cos ωt + F<sub>ts</sub>, is integrated against a DMT contact (Hertz repulsion, van der Waals attraction matched to the pull-off force, viscous loss in the contact) across the range of tip–sample distances; its steady amplitude, phase, peak force and dissipation are tabulated for each material and drive. Contact and PeakForce use the static force–distance law. (3) <b>The raster:</b> X advances through trace and retrace in time while the detector signal (with the lever's response time), a PI controller and a second-order Z actuator are stepped together, so parachuting, overshoot at cliffs, ringing and oscillation come from the loop itself.</p>
@@ -139,10 +144,12 @@
 
 <div id="connect" class="modal connect" hidden><div class="card"><button class="close" aria-label="Close">×</button><div class="cnBody"></div></div></div>
 <button id="linkPill" class="linkpill" hidden title="An instrument link is running: click to stop it"></button>
+<div id="measured" class="modal connect" hidden><div class="card"><button class="close" aria-label="Close">×</button><div class="cnBody"></div></div></div>
+<input id="fileMeasured" type="file" multiple hidden>
 <div id="gallery" class="modal" hidden><div class="card"><button class="close" aria-label="Close">×</button><div class="gBody"></div></div></div>
 <input id="fileReplay" type="file" accept=".json,application/json" hidden>
 <input id="fileSession" type="file" accept=".json,application/json" hidden>
 
-<script type="module" src="js/main.js?v=202612080340"></script>
+<script type="module" src="js/main.js?v=202612080608"></script>
 </body>
 </html>

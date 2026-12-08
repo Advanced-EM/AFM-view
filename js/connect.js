@@ -4,11 +4,12 @@
 // (refused outside its limits), have it scan, and compare the frame with its own prediction. Driving needs the
 // pairing token printed in the connector's terminal; Stop (withdraw the tip, abort) always works.
 import { CONNECT } from './config.js';
-import { readNpy } from './npy.js';
+import { readNpy, unzip } from './npy.js';
 import { LUT } from './render2d.js';
 import { flatten } from './export.js';
 import { MODES, MODE_NAME, LIFT, fbOf } from './modes.js';
 
+export { unzip };
 export const CONNECT_FORMAT = 'afmview-connect/1';
 const BIAS = ['cafm', 'scm', 'ssrm', 'efm'], AC = ['scm', 'pfm', 'kpfm'];
 const isNum = (v) => typeof v === 'number' && isFinite(v);
@@ -67,19 +68,6 @@ export function plan(desc, inst, exh) {
     for (const k of Object.keys(send)) if (desc.controls[k].withdrawn_only) { skip.push([k, 'only while the tip is withdrawn']); delete send[k]; }
   }
   return { send, skip };
-}
-
-export function unzip(buf) {
-  const u8 = new Uint8Array(buf), dv = new DataView(buf), out = {};
-  let p = 0;
-  while (p + 30 <= u8.length && dv.getUint32(p, true) === 0x04034b50) {
-    const method = dv.getUint16(p + 8, true), size = dv.getUint32(p + 18, true), nlen = dv.getUint16(p + 26, true), xlen = dv.getUint16(p + 28, true);
-    const name = new TextDecoder().decode(u8.slice(p + 30, p + 30 + nlen)), start = p + 30 + nlen + xlen;
-    if (method !== 0) throw new Error('compressed .npz entries are not supported');
-    out[name] = buf.slice(start, start + size);
-    p = start + size;
-  }
-  return out;
 }
 
 // RMS of trace − retrace over the lines that exist: how well the loop followed the surface

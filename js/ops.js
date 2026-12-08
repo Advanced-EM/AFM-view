@@ -58,7 +58,7 @@ export function specState(S, sim, v) {
 export function modeState(S, sim, m) {
   if (m === S.mode || !MODES.includes(m)) return false;
   S.mode = m;
-  if (SPEC_FOR[m] && !SPEC_FOR[m].includes(S.spec)) quietSpec(S, SPEC_FOR[m][0]);
+  if (SPEC_FOR[m] && !SPEC_FOR[m].includes(S.spec) && !P.SPECIMENS[S.spec]?.measured) quietSpec(S, SPEC_FOR[m][0]); // a measured surface stays, whatever the mode
   if (PROBE_FOR[m] && !PROBE_FOR[m].includes(S.probe)) probeState(S, sim, PROBE_FOR[m][0]);
   S.chan = MAIN_CHANNEL[m] ?? 'height'; S.dir = 'trace'; S.setF = defaultForce(S); S.path = null;
   electricalDefaults(S);

@@ -5,10 +5,12 @@
 //  scanner: xyRange (µm), zRange (µm), closedLoop (position sensors linearise the scan), hyst (open-loop hysteresis,
 //    fraction of the scan), bow (nm of scanner bow at the corner of a 100 µm scan)
 //  calibration: xCal, yCal, zCal = true / nominal displacement; ortho = X–Y orthogonality error (°)
+//  feedback: gain = what one unit of this instrument's integral and proportional gain is worth in the twin's units
+//    (1 = the twin's own scale; fitted from measured scans, see calibrate.js)
 //  noise and drift: zNoise (nm RMS height noise in the imaging bandwidth), drift (nm/min lateral thermal drift)
 export const PROFILE_FORMAT = 'afm-view-profile/1';
 
-const COMMON = { xCal: 1, yCal: 1, zCal: 1, ortho: 0 };
+const COMMON = { xCal: 1, yCal: 1, zCal: 1, ortho: 0, gain: 1 };
 export const PRESETS = {
   // a large-sample, tip-scanning AFM (Bruker Dimension Icon class): height noise below 30 pm in TappingMode,
   // drift below 200 pm per minute, closed-loop scanning
@@ -22,6 +24,7 @@ export const FIELDS = [
   ['xyRange', 'XY scan range', 'µm', 5, 200], ['zRange', 'Z range', 'µm', 1, 30], ['zNoise', 'Height noise (RMS)', 'nm', 0.005, 2], ['drift', 'Lateral drift', 'nm/min', 0, 100],
   ['hyst', 'Open-loop hysteresis', 'fraction', 0, 0.2], ['bow', 'Scanner bow (100 µm scan)', 'nm', 0, 100],
   ['xCal', 'X calibration (true / nominal)', '×', 0.7, 1.4], ['yCal', 'Y calibration (true / nominal)', '×', 0.7, 1.4], ['zCal', 'Z calibration (true / nominal)', '×', 0.7, 1.4], ['ortho', 'Orthogonality error', '°', -5, 5],
+  ['gain', 'Feedback gain scale (twin / instrument)', '×', 0.005, 200],
 ];
 
 export const newProfile = (key = 'icon') => ({ format: PROFILE_FORMAT, preset: key, calibrated: {}, ...structuredClone(PRESETS[key]) });
