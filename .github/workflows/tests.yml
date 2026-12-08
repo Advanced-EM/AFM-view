@@ -1,5 +1,5 @@
 # The simulator's own checks on every push and pull request: every mode headless, the feedback loop, every analysis
-# against the truth, the training tasks, the command grammar, the Python package (headless) and the MCP server.
+# against the truth, the training tasks, the command grammar, the Python package (headless), the MCP server and the instrument connector.
 # (The steps for parts that live in their own folders are skipped while those folders or their tests are missing.)
 name: tests
 on: [push, pull_request, workflow_dispatch]
@@ -24,3 +24,7 @@ jobs:
       - name: MCP server
         if: ${{ hashFiles('tools/afmview-mcp/test.mjs') != '' }}
         run: cd tools/afmview-mcp && (if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi) && node test.mjs
+      - name: Instrument connector
+        if: ${{ hashFiles('tools/connect/tests/**/*.py') != '' }}
+        run: pip install numpy pytest && python -m pytest -q tools/connect/tests && node tests/connect.mjs
+        env: { PYTHONPATH: tools/connect }

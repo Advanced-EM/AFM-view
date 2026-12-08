@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afmview-connect"
+version = "0.1.0"
+description = "afmview-connect/1: connect real instruments and simulators to the AFM-view digital twin"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Copyright (c) 2026 Roberto dos Reis. All rights reserved." }
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+afmview-connect = "afmview_connect.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["afmview_connect*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -13,6 +13,10 @@ export const SHARE = {
 // can run at once), 8795 the fallback when it is taken.
 export const AGENT = { urls: ['ws://127.0.0.1:8794', 'ws://127.0.0.1:8795'] };
 
+// connections: where the exhibit looks for afmview-connect services (tools/connect) on this computer when
+// Connections… opens: a real AFM behind its vendor's API, or the test AFM. More addresses can be added there.
+export const CONNECT = { urls: ['http://127.0.0.1:8802', 'http://127.0.0.1:8803', 'http://127.0.0.1:8804'] };
+
 // the top-left buttons: "Buy me a coffee" (hidden while empty) and "Subscribe for news", which posts to the
 // TEM-view collector's mailing list (one list for all the exhibits; addresses stay private in its Cloudflare KV)
 export const SUPPORT = {

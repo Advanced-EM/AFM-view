@@ -640,3 +640,28 @@ body[data-mode='mill'] #detMain, body[data-mode='gis'] #detMain { cursor: crossh
 
 /* the task card stays above the sticky mode bar on narrow screens */
 body.stacked .scncard { z-index: 13; }
+
+/* Connections: instruments joined through afmview-connect */
+.connect .card { width: min(820px, 100%); }
+.connect .cnCard { border: 1px solid rgba(255, 170, 90, 0.35); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.connect .cnCard header { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.connect .cnCard header .cnStop { margin-left: auto; flex: none; background: #b3261e; border-color: #e5534b; color: #fff; font-weight: 600; }
+.connect .cnCard p { margin: 6px 0; font-size: 13px; }
+.connect .crow label { font-size: 12.5px; color: #c3cad3; }
+.connect input:not([type='checkbox']) { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 6px; color: inherit; padding: 4px 6px; font: inherit; font-size: 12.5px; }
+.connect .cnAdd summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.connect .cnTable { width: 100%; font-size: 12px; border-collapse: collapse; margin: 6px 0; font-family: var(--mono); }
+.connect .cnTable td, .connect .cnTable th { padding: 2px 6px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #c3cad3; }
+.connect .cnTable th { color: var(--muted); font-weight: 400; }
+.connect .cnTable tr.diff td { color: #ffcf5a; }
+.connect .cnPair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.connect .cnFig { margin: 8px 0; }
+.connect .cnFig canvas, .connect .cnLive { width: 100%; max-width: 360px; height: auto; image-rendering: pixelated; border-radius: 6px; display: block; }
+.connect .cnFig canvas.cnPlot { max-width: 520px; image-rendering: auto; }
+.connect .cnFig figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.connect .warn { color: var(--warm); }
+.connect .ok { color: #7ee2a8; }
+.connect code { font-family: var(--mono); font-size: 12px; color: #dfe6ee; }
+@media (max-width: 640px) { .connect .cnPair { grid-template-columns: 1fr; } }
+.linkpill { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30; padding: 7px 14px; border-radius: 999px; font: 500 12px var(--mono); color: #06080b; background: var(--accent); border: 0; cursor: pointer; }
+.linkpill.follow { background: var(--warm); }

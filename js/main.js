@@ -17,6 +17,7 @@ import { ScriptCore, b64, stateSummary } from './scripting.js';
 import { PythonIDE } from './ide.js';
 import { Scenarios, SCENARIOS, redact } from './scenarios.js';
 import { AGENT, LINKS, SUPPORT } from './config.js';
+import { openConnect } from './connect.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = O.clamp;
@@ -139,6 +140,8 @@ const CONTROLS = [
   { twin: true },
   { buttons: [['saveSession', 'Save session'], ['loadSession', 'Load session']] },
   { buttons: [['exportData', 'Export data (.npz)'], ['exportProfile', 'Export profile']] },
+  { p: 'Connect a real AFM through a small local service at the instrument (tools/connect): the twin mirrors its settings, sends it these within the limits its owner set, has it scan, and compares the frame with its own prediction.' },
+  { buttons: [['connect', 'Connections…']] },
   { sec: 'Instrument readout' },
   { table: true },
 ];
@@ -311,6 +314,7 @@ function action(id) {
   if (id === 'lastSession') { if (scn.lastSession) scn.downloadSession(scn.lastSession); else flashChange('No recorded session yet', 'Run a training task with recording on, then download it here.'); }
   if (id === 'ide') ide.toggle();
   if (id === 'agent') { if (agent.connected || agent.status === 'connecting') agent.disconnect(); else agent.connect(); }
+  if (id === 'connect') openConnect({ S, sim, download, runOp, locked: () => !!scn.active, notify: (t) => flashChange('Instrument link', esc(t)) });
   if (id === 'saveSession') saveSession();
   if (id === 'loadSession') $('#fileSession').click();
   if (id === 'exportData') exportData();

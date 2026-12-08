@@ -44,6 +44,7 @@ operating modes.
   - *Instrument profile*: what belongs to one particular AFM: scan range, height noise, drift, open- or closed-loop scanner, scanner bow, X/Y/Z calibration. The default is a large-sample tip-scanning AFM (height noise below 30 pm in TappingMode, drift below 200 pm per minute, closed loop); an open-loop tube scanner and a compact teaching AFM are there to compare.
   - *Sessions*: save and load the complete state, profile, probe calibration and everything written by lithography as JSON; *Export* the recorded channels as `.npz` with `metadata.json`.
   - *Headless*: `node tools/headless.mjs --mode tapping --spec grating --igain 2 --analysis auto --out scan.npz`, or `--session file.json`.
+  - *Connections*: [`tools/connect`](tools/connect/README.md) connects a real AFM. A small local service at the instrument (`afmview-connect serve`) sits in front of the vendor's scripting interface; a Bruker adapter for NanoScope is included, read-only until its owner allows more. The twin mirrors the instrument's settings, sends it its own within the owner's limits, has it scan, and shows the frame beside its prediction. Driving needs a pairing token, the stage and the mode only change with the tip withdrawn, and Stop always withdraws.
 - **Training tasks and behavior telemetry (research pilot):** the **Training** button (or `T`) opens tasks with a hidden, seeded answer: **Align the laser and the photodetector**, **Tune the feedback** (make trace and retrace agree on the grating without ringing), **Calibrate the probe** (sensitivity, then spring constant, of a probe whose true values are hidden) and **Measure a modulus** (which needs that calibration first). With the visitor's consent a session is recorded as anonymous JSON (settings, events, judgments), can be downloaded and replayed, and is shared only if a collector is configured in [`js/config.js`](js/config.js) (none is: everything stays in the browser).
 - **AI mode, voice and agents:**
   - **AI mode** (the brain button, or `/`): a command bar for typed commands, with history and suggestions. Near misses are spell-corrected and confirmed before they run. The grammar is in [`js/voice.js`](js/voice.js).
@@ -68,6 +69,7 @@ CDNs on first use. It's plain static files, so it can be hosted on GitHub Pages 
 ```bash
 node tests/core.mjs && node tests/feedback.mjs && node tests/analyses.mjs && node tests/scenarios.mjs   # every mode, the feedback loop, analyses vs truth, training tasks
 node tests/voice.mjs                                                                                  # command grammar
+python3 -m pytest tools/connect/tests && node tests/connect.mjs                                       # instrument connector, both sides
 python3 -m pytest tools/afmview-py/tests                                                              # Python package, headless
 node tools/afmview-mcp/test.mjs                                                                       # MCP server (npm install there first)
 ```
@@ -88,10 +90,12 @@ The same checks run on every push and pull request (`.github/workflows/tests.yml
 | `js/voice.js`, `js/agent.js` | Command grammar, spelling correction, confirmation, push-to-talk; bridge to an AI agent |
 | `js/scripting.js`, `js/ide.js` | The script calls every backend shares; the in-browser Python IDE |
 | `js/scenarios.js`, `js/telemetry.js` | Training tasks with hidden answers, judgment, reveal, replay; the opt-in session recorder |
-| `js/config.js` | Where shared sessions would go, the agent's address, links to the sibling exhibits |
+| `js/connect.js` | Connections: the twin's state in protocol units, what to send, the instrument's state back, the dialog |
+| `js/config.js` | Where shared sessions would go, the agent's and the connectors' addresses, links to the sibling exhibits |
 | `js/render2d.js`, `js/scene3d.js`, `js/explain.js`, `js/components.js` | Image, scope and mode plots; the 3D instrument; explanations and instrument-physics cards |
 | `js/main.js` | State, controls, wiring, loop |
 | `tools/afmview-py/`, `tools/afmview-mcp/`, `tools/headless.mjs` | Python package, MCP server, headless runner |
+| `tools/connect/` | `afmview-connect`: the service at the instrument, the test AFM, the Bruker NanoScope adapter |
 
 ## License
 
