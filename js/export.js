@@ -56,7 +56,7 @@ export function collectData(sim, S) {
   }
   const state = Object.fromEntries(SESSION_KEYS.filter((k) => k !== 'mis').map((k) => [k, S[k]]));
   const meta = {
-    format: 'afm-view-data/1', generator: 'Feeling with Forces (AFM-view)', created: new Date().toISOString(),
+    format: 'afm-view-data/1', generator: 'Probing with a Tip (AFM-view)', created: new Date().toISOString(),
     simulated: true, mode: m, mode_name: MODE_NAME[m], specimen: sim.spec.name, calibration: cal,
     probe: { type: pr.name, nominal: { k_N_m: pr.kNom, f0_kHz: pr.f0Nom, tip_radius_nm: pr.RNom }, assumed: { k_N_m: +c.k.toFixed(4), deflection_sensitivity_nm_V: +c.s.toFixed(3), tip_radius_nm: +c.R.toFixed(2) }, coating: pr.coat },
     feedback: { kind: fbOf(S), integral_gain: S.igain, proportional_gain: S.pgain, setpoint_force_nN: S.setF, free_amplitude_nm: S.a0, amplitude_setpoint_ratio: S.rsp, drive_kHz: +sim.drive.toFixed(4) },

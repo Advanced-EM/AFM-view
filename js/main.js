@@ -586,7 +586,7 @@ $('#btnScript').addEventListener('click', () => ide.toggle());
 // ------------------------------------------------------------------ digital twin: sessions, export
 function saveSession() {
   const state = Object.fromEntries(SESSION_KEYS.filter((k) => k !== 'mis').map((k) => [k, S[k]]));
-  download(new Blob([JSON.stringify({ format: 'afm-view-session/1', saved: new Date().toISOString(), note: 'Feeling with Forces (AFM-view) session', state }, null, 1)], { type: 'application/json' }), `afm-view-session-${stamp()}.json`);
+  download(new Blob([JSON.stringify({ format: 'afm-view-session/1', saved: new Date().toISOString(), note: 'Probing with a Tip (AFM-view) session', state }, null, 1)], { type: 'application/json' }), `afm-view-session-${stamp()}.json`);
   explain('session');
 }
 const KINDS = Object.keys(LITHO_NAME);
@@ -626,7 +626,7 @@ function openPopout() {
   if (pop && !pop.closed) { pop.focus(); return; }
   pop = window.open('', 'afm-results', 'popup,width=1320,height=760');
   if (!pop) { setExpanded(true); return; } // pop-ups blocked: enlarge in place instead
-  pop.document.title = 'Feeling with Forces · results';
+  pop.document.title = 'Probing with a Tip · results';
   pop.document.body.innerHTML = `<style>
     html, body { margin: 0; height: 100%; background: #05070a; color: #e9edf2; font: 500 11px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; }
     body { display: flex; flex-direction: column; padding: 12px; box-sizing: border-box; gap: 8px; }

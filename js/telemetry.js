@@ -44,7 +44,7 @@ export class Recorder {
     this.t0 = performance.now();
     this.sess = {
       format: TELEMETRY_FORMAT,
-      app: { name: 'Feeling with Forces (AFM-view)', version: this.version },
+      app: { name: 'Probing with a Tip (AFM-view)', version: this.version },
       session: { id: newId(), started: new Date().toISOString(), experience, consent: true, screen: typeof innerWidth === 'number' ? [innerWidth, innerHeight] : null, inputs: [] },
       scenario, events: [],
     };

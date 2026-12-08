@@ -1,7 +1,7 @@
 {
   "name": "afm-view",
   "version": "1.0.0",
-  "description": "Feeling with Forces (AFM-view): a physics-based atomic force microscope simulator and digital twin. The js/ modules run in browsers and in Node.",
+  "description": "Probing with a Tip (AFM-view): a physics-based atomic force microscope simulator and digital twin. The js/ modules run in browsers and in Node.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "repository": "github:Advanced-EM/AFM-view",

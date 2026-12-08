@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Feeling with Forces</title>
+<title>Probing with a Tip</title>
 <meta name="description" content="An interactive atomic force microscope and digital twin: contact, tapping, PeakForce, lateral force, HarmoniX, force volume, torsional resonance, TUNA and conductive AFM, SCM, SSRM, PFM, MFM, EFM, surface potential and nanolithography, with a real feedback loop, training tasks, Python scripting and AI agents.">
 <meta name="theme-color" content="#05070a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,35 +11,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612071920">
+<link rel="stylesheet" href="css/style.css?v=202612080006">
 <script type="importmap">
 {
  "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-  "./js/acquire.js": "./js/acquire.js?v=202612071920",
-  "./js/agent.js": "./js/agent.js?v=202612071920",
-  "./js/analyze.js": "./js/analyze.js?v=202612071920",
-  "./js/components.js": "./js/components.js?v=202612071920",
-  "./js/config.js": "./js/config.js?v=202612071920",
-  "./js/explain.js": "./js/explain.js?v=202612071920",
-  "./js/export.js": "./js/export.js?v=202612071920",
-  "./js/fft.js": "./js/fft.js?v=202612071920",
-  "./js/ide.js": "./js/ide.js?v=202612071920",
-  "./js/main.js": "./js/main.js?v=202612071920",
-  "./js/modes.js": "./js/modes.js?v=202612071920",
-  "./js/npy.js": "./js/npy.js?v=202612071920",
-  "./js/ops.js": "./js/ops.js?v=202612071920",
-  "./js/physics.js": "./js/physics.js?v=202612071920",
-  "./js/profile.js": "./js/profile.js?v=202612071920",
-  "./js/render2d.js": "./js/render2d.js?v=202612071920",
-  "./js/scenarios.js": "./js/scenarios.js?v=202612071920",
-  "./js/scene3d.js": "./js/scene3d.js?v=202612071920",
-  "./js/scripting.js": "./js/scripting.js?v=202612071920",
-  "./js/sim.js": "./js/sim.js?v=202612071920",
-  "./js/state.js": "./js/state.js?v=202612071920",
-  "./js/telemetry.js": "./js/telemetry.js?v=202612071920",
-  "./js/voice.js": "./js/voice.js?v=202612071920"
+  "./js/acquire.js": "./js/acquire.js?v=202612080006",
+  "./js/agent.js": "./js/agent.js?v=202612080006",
+  "./js/analyze.js": "./js/analyze.js?v=202612080006",
+  "./js/components.js": "./js/components.js?v=202612080006",
+  "./js/config.js": "./js/config.js?v=202612080006",
+  "./js/explain.js": "./js/explain.js?v=202612080006",
+  "./js/export.js": "./js/export.js?v=202612080006",
+  "./js/fft.js": "./js/fft.js?v=202612080006",
+  "./js/ide.js": "./js/ide.js?v=202612080006",
+  "./js/main.js": "./js/main.js?v=202612080006",
+  "./js/modes.js": "./js/modes.js?v=202612080006",
+  "./js/npy.js": "./js/npy.js?v=202612080006",
+  "./js/ops.js": "./js/ops.js?v=202612080006",
+  "./js/physics.js": "./js/physics.js?v=202612080006",
+  "./js/profile.js": "./js/profile.js?v=202612080006",
+  "./js/render2d.js": "./js/render2d.js?v=202612080006",
+  "./js/scenarios.js": "./js/scenarios.js?v=202612080006",
+  "./js/scene3d.js": "./js/scene3d.js?v=202612080006",
+  "./js/scripting.js": "./js/scripting.js?v=202612080006",
+  "./js/sim.js": "./js/sim.js?v=202612080006",
+  "./js/state.js": "./js/state.js?v=202612080006",
+  "./js/telemetry.js": "./js/telemetry.js?v=202612080006",
+  "./js/voice.js": "./js/voice.js?v=202612080006"
  }
 }
 </script>
@@ -52,7 +52,7 @@
 
 <header class="hero">
   <p class="eyebrow">Interactive exhibit · Atomic force microscopy</p>
-  <h1>Feeling <em>with Forces</em></h1>
+  <h1>Probing <em>with a Tip</em></h1>
   <p class="lede">A working atomic force microscope. A sharp tip on a tiny spring traces a surface line by line, and a feedback loop turns the forces it feels into height, stiffness, friction, current, magnetism and potential. <span class="hint">Click any label on the instrument for the physics behind it.</span></p>
   <div class="support"><a id="btnCoffee" class="spill coffee" target="_blank" rel="noopener" hidden><span aria-hidden="true">☕</span> Buy me a coffee</a><button id="btnNews" class="spill" type="button"><span aria-hidden="true">✉</span> Subscribe for news</button><a id="btnTem" class="spill" target="_blank" rel="noopener"><span aria-hidden="true">◎</span> Sibling exhibits: TEM</a><a id="btnSem" class="spill" target="_blank" rel="noopener">SEM</a><a id="btnFib" class="spill" target="_blank" rel="noopener">FIB</a></div>
 </header>
@@ -139,6 +139,6 @@
 <input id="fileReplay" type="file" accept=".json,application/json" hidden>
 <input id="fileSession" type="file" accept=".json,application/json" hidden>
 
-<script type="module" src="js/main.js?v=202612071920"></script>
+<script type="module" src="js/main.js?v=202612080006"></script>
 </body>
 </html>

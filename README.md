@@ -1,4 +1,4 @@
-# Feeling with Forces
+# Probing with a Tip
 
 An interactive atomic force microscope in the browser, built as a small science-museum exhibit and a digital twin.
 It's the sibling exhibit of [Seeing with Electrons](https://advanced-em.github.io/TEM-view/) (TEM-view),
