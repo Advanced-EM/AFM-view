@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOP-04 Write the NanoScope binding · Probing with a Tip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="guide.css?v=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="page cover">
+  <div class="top">
+    <div class="brandline"><span>Standard operating procedure SOP-04</span><span>Digital twin</span></div>
+    <h1>Write the<br><em>NanoScope binding</em></h1>
+    <p class="sub" style="max-width:5.6in">The one Python class that stands between the connector and NanoScope: thirteen thin methods, filled level by level and tested at each level, with every function name taken from the scripting reference of the installed version.</p>
+  </div>
+  <div class="shot"><pre><code><b>from</b> afmview_connect.adapters.bruker <b>import</b> NanoScopeBinding
+
+
+<b>class</b> Binding(NanoScopeBinding):
+    software = "NanoScope"         # put the version here
+    model = "Dimension Icon"
+
+    <b>def</b> __init__(self):
+        # connect to NanoScope here
+        <b>raise</b> NotImplementedError("connect to NanoScope with your API")
+
+    # ---- read-only level
+    <b>def</b> get(self, name):
+        """A parameter by the name NanoScope shows ("Scan Size", "Integral Gain", …),
+        in the unit NanoScope shows it in. None if the current mode does not have it."""
+        <b>raise</b> NotImplementedError
+
+    <b>def</b> experiment(self):
+        """The name of the open experiment ("Tapping Mode in Air", …)."""
+        <b>raise</b> NotImplementedError
+
+    <b>def</b> engaged(self):
+        <b>raise</b> NotImplementedError</code></pre></div>
+  <div class="bottom">
+    <div class="doc"><b>SOP-04</b>, draft 1, December 2026<br>For the person who writes the binding, with the NanoScope scripting reference in hand<br>The binding is not written yet: this is the plan for writing it</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<!-- 2 · ground rules and methods -->
+<section class="page">
+  <div class="run"><span>SOP-04 Write the NanoScope binding</span><span>Ground rules and methods</span></div>
+  <h2>Ground rules</h2>
+  <p class="lede">The binding is one Python class with thirteen methods, each a thin call into NanoScope's scripting interface. It is the only part of the connector not yet written, and the only part that depends on the NanoScope version.</p>
+  <ul class="plain">
+    <li>Take every function name from the scripting reference of the installed NanoScope version. Do not guess a name: a wrong call on a live instrument is the main risk of this work.</li>
+    <li>Pass values through in the names and units NanoScope itself shows. Unit conversion is done one layer up, in <code>bruker.py</code>.</li>
+    <li><code>set</code>, <code>engage</code>, <code>withdraw</code> and <code>move_stage</code> return only when the instrument has finished.</li>
+    <li>When a call fails, raise an exception with NanoScope's message. Never return as if it had worked.</li>
+    <li>Fill the methods level by level and test each level before the next.</li>
+  </ul>
+  <h2 style="margin-top:4pt">The methods</h2>
+  <table class="t">
+    <tr><th style="width:1.75in">Method</th><th style="width:1.1in">Needed from level</th><th>Takes and returns</th></tr>
+    <tr><td><code>__init__()</code></td><td>read</td><td>Connects to NanoScope</td></tr>
+    <tr><td><code>get(name)</code></td><td>read</td><td>The value of a parameter by the name NanoScope shows ("Scan Size", "Integral Gain"), in NanoScope's unit. <code>None</code> when the current mode does not have it</td></tr>
+    <tr><td><code>experiment()</code></td><td>read</td><td>The name of the open experiment, for example "Tapping Mode in Air"</td></tr>
+    <tr><td><code>engaged()</code></td><td>read</td><td><code>True</code> when the tip is on the surface</td></tr>
+    <tr><td><code>stage()</code></td><td>read, optional</td><td>Stage position <code>(x, y)</code> in µm. If empty, it is not reported</td></tr>
+    <tr><td><code>withdraw()</code></td><td>read, for Stop</td><td>Takes the tip off the surface</td></tr>
+    <tr><td><code>abort()</code></td><td>read, for Stop</td><td>Aborts the capture or ramp that is running</td></tr>
+    <tr><td><code>set(name, value)</code></td><td>scan</td><td>Sets a parameter by its NanoScope name</td></tr>
+    <tr><td><code>capture(on_line, aborted)</code></td><td>scan</td><td>Captures the next whole frame and returns its channels (format on the next page)</td></tr>
+    <tr><td><code>ramp()</code></td><td>scan, optional</td><td>One force ramp: <code>z_nm</code>, <code>approach_V</code>, <code>retract_V</code></td></tr>
+    <tr><td><code>tune()</code></td><td>scan, optional</td><td>A cantilever tune: <code>frequency_kHz</code>, <code>amplitude_mV</code>, <code>phase_deg</code></td></tr>
+    <tr><td><code>engage()</code></td><td>full</td><td>NanoScope's own engage routine</td></tr>
+    <tr><td><code>set_experiment(name)</code></td><td>full</td><td>Opens an experiment</td></tr>
+    <tr><td><code>move_stage(x_um, y_um)</code></td><td>full</td><td>Moves the motorised stage</td></tr>
+  </table>
+  <div class="note caution" style="margin:4pt 0 0"><b>Caution.</b> Stop is allowed at every level and calls <code>abort</code> then <code>withdraw</code>. Errors inside Stop are swallowed so that it never fails halfway, so an empty <code>withdraw</code> goes unnoticed. Fill both early and test Stop on the instrument before anything is driven.</div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>2</span></div>
+</section>
+
+<!-- 3 · capture and order of work -->
+<section class="page">
+  <div class="run"><span>SOP-04 Write the NanoScope binding</span><span>Capture, order of work, open questions</span></div>
+  <h2>What capture returns</h2>
+  <p>One entry per channel, named as NanoScope names it, each with a two-dimensional array per direction and the unit:</p>
+  <pre><code>{
+    "Height Sensor":   {"trace": height_t, "retrace": height_r, "unit": "nm"},
+    "Amplitude Error": {"trace": err_t,    "retrace": err_r,    "unit": "mV"},
+}</code></pre>
+  <p>Call <code>on_line(j, n)</code> as lines arrive if the interface reports them, and return early when <code>aborted.is_set()</code>.</p>
+
+  <h2 style="margin-top:16pt">Order of work</h2>
+  <ol class="proc">
+    <li>Copy <code>tools/connect/examples/nanoscope_binding.py</code> to a working folder on the instrument computer. Put the NanoScope version in <code>software</code> and the model in <code>model</code>.</li>
+    <li>Fill <code>__init__</code>, <code>get</code>, <code>experiment</code>, <code>engaged</code> and, if available, <code>stage</code>.</li>
+    <li>Start the connector with no level and run Part C of SOP-01. Correct <code>PARAMS</code> and <code>EXPERIMENTS</code> until every row matches.
+      <pre><code>afmview-connect serve --adapter bruker --binding nanoscope_binding:Binding</code></pre></li>
+    <li>Fill <code>withdraw</code> and <code>abort</code>. With the tip engaged on the test sample, press <b>Stop</b> in the Connections window and confirm the tip withdraws.</li>
+    <li>Fill <code>set</code> and <code>capture</code>. Run Part E of SOP-01 at level <code>scan</code>.</li>
+    <li>Fill <code>ramp</code> and <code>tune</code> only if force curves and tunes are wanted from the twin.</li>
+    <li>Fill <code>engage</code>, <code>set_experiment</code> and <code>move_stage</code> only if level <code>full</code> is ever to be used. That level is outside SOP-01.</li>
+  </ol>
+  <p class="result"><b>Result.</b> A binding that passes Part C read-only, withdraws on Stop, and passes Part E at level <code>scan</code>.</p>
+
+  <h2 style="margin-top:16pt">Test without the instrument</h2>
+  <p><code>FakeNanoScope</code> in <code>bruker.py</code> is a complete binding with no hardware and serves as the worked example of every method. To run the connector's tests:</p>
+  <pre><code>python3 -m pytest tools/connect/tests</code></pre>
+  <p>To drive the fake from the exhibit, start the connector with <code>--binding fake</code> (SOP-01, Part A).</p>
+
+  <h2 style="margin-top:16pt">Open questions for the instrument</h2>
+  <ul class="check">
+    <li>Which scripting interface the installed NanoScope version offers, and where its reference is</li>
+    <li>Whether that interface can report scan lines as they arrive, or only whole frames</li>
+    <li>Whether it exposes the free amplitude and the probe calibration by the names above</li>
+    <li>Whether engage and withdraw calls block until done, or need polling</li>
+  </ul>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>3</span></div>
+</section>
+
+<!-- 4 · names and open questions -->
+<section class="page">
+  <div class="run"><span>SOP-04 Write the NanoScope binding</span><span>Names and record</span></div>
+  <h2>The names the adapter asks for</h2>
+  <p class="lede">These are the names <code>get</code> and <code>set</code> will be called with. Each must be what the installed NanoScope calls the parameter; correct the table <code>PARAMS</code> in <code>tools/connect/afmview_connect/adapters/bruker.py</code> where it is not.</p>
+  <table class="t">
+    <tr><th>NanoScope name</th><th style="width:1.6in">Unit expected</th></tr>
+    <tr><td>Scan Size, X Offset, Y Offset</td><td>µm</td></tr>
+    <tr><td>Scan Rate</td><td>Hz</td></tr>
+    <tr><td>Samples/Line</td><td>count</td></tr>
+    <tr><td>Scan Angle</td><td>degrees</td></tr>
+    <tr><td>Integral Gain, Proportional Gain</td><td>as shown</td></tr>
+    <tr><td>Drive Frequency</td><td>kHz</td></tr>
+    <tr><td>Lift Scan Height, Z Position</td><td>nm</td></tr>
+    <tr><td>Sample Bias, AC Bias, Sum, Vertical Deflection, Horizontal Deflection</td><td>V</td></tr>
+    <tr><td>Spring Constant</td><td>N/m</td></tr>
+    <tr><td>Deflection Sensitivity</td><td>nm/V</td></tr>
+    <tr><td>Deflection Setpoint, Peak Force Setpoint</td><td>V</td></tr>
+    <tr><td>Amplitude Setpoint, Free Amplitude</td><td>mV</td></tr>
+  </table>
+  <p>The experiment names expected are listed in <code>EXPERIMENTS</code> in the same file, for example "Contact Mode in Air", "Tapping Mode in Air" and "PeakForce QNM in Air". Replace them with the names installed on the instrument.</p>
+  <div class="note"><b>Note.</b> The adapter converts setpoints for the twin: a force in nN is the setpoint in V × deflection sensitivity × spring constant, and an amplitude in nm is the setpoint in mV × deflection sensitivity ÷ 1000. A probe that is not calibrated in NanoScope therefore has no setpoint in the Connections window.</div>
+
+  <h2 style="margin-top:16pt">Record</h2>
+  <table class="t">
+    <tr><th></th><th>Item</th><th>Value</th></tr>
+    <tr><td class="box"></td><td>Instrument, NanoScope version, scripting interface</td><td>________________________________</td></tr>
+    <tr><td class="box"></td><td>Read-only methods filled; Part C passed</td><td>Date ____________</td></tr>
+    <tr><td class="box"></td><td>Names or units corrected in <code>PARAMS</code>, <code>EXPERIMENTS</code></td><td>________________________________</td></tr>
+    <tr><td class="box"></td><td><code>withdraw</code> and <code>abort</code> filled; Stop seen to withdraw the tip</td><td>Date ____________</td></tr>
+    <tr><td class="box"></td><td><code>set</code> and <code>capture</code> filled; Part E passed</td><td>Date ____________</td></tr>
+    <tr><td class="box"></td><td>Limits approved by</td><td>________________________________</td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>4</span></div>
+</section>
+
+<!-- 5 · back cover -->
+<section class="page back">
+  <h2 style="font-size:32pt;margin-bottom:12pt">Get the template</h2>
+  <p class="lede" style="color:#c3d3e1">The link opens the repository. The template is tools/connect/examples/nanoscope_binding.py; the adapter it plugs into is tools/connect/afmview_connect/adapters/bruker.py.</p>
+  <div style="display:flex;gap:22pt;align-items:center;margin:22pt 0 28pt">
+    <div class="qr" id="qr"></div>
+    <div>
+      <p style="margin:0 0 4pt;color:#9fb4c6">AFM-view on GitHub</p>
+      <p style="font-size:11pt;margin:0 0 10pt"><a id="link" href=""></a></p>
+      <p style="color:#9fb4c6;margin:0">The connector installs with <span style="color:#fff">pip install -e tools/connect</span>.</p>
+    </div>
+  </div>
+  <div class="cols3">
+    <div><h3>The connector</h3><p>tools/connect/README.md: the protocol, the levels, the adapters and the audit log.</p></div>
+    <div><h3>Related procedures</h3><p>SOP-01 Connect the twin to the AFM, whose Parts C and E are the tests of this binding.</p></div>
+    <div><h3>What exists today</h3><p>The template with every method empty, and a fake NanoScope that passes the connector's tests with no hardware.</p></div>
+  </div>
+  <div class="fine">
+    <div>SOP-04 Write the NanoScope binding, draft 1, December 2026<br>The instrument's own procedure and its owner's limits take precedence over anything here.<br>© 2026 Roberto dos Reis</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<script>
+  const url = 'https://github.com/Advanced-EM/AFM-view';
+  const a = document.getElementById('link'); a.href = url; a.textContent = url.replace('https://', '');
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch { /* offline: link only */ }
+</script>
+</body>
+</html>

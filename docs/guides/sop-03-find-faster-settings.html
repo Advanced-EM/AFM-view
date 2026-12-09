@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOP-03 Find faster settings · Probing with a Tip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="guide.css?v=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="page cover">
+  <div class="top">
+    <div class="brandline"><span>Standard operating procedure SOP-03</span><span>Digital twin</span></div>
+    <h1>Find faster<br><em>settings</em></h1>
+    <p class="sub" style="max-width:5.6in">Use the calibrated twin to look for the fastest scan rate that keeps the height within a tolerance of the surface, with the gains to use at that rate, and take the result to the instrument in steps.</p>
+  </div>
+  <div class="shot tall"><img src="fig/measured_faster.jpg" alt=""></div>
+  <div class="bottom">
+    <div class="doc"><b>SOP-03</b>, draft 1, December 2026<br>For AFM users with a calibrated twin (SOP-02)<br>A prediction to try on the instrument, not a setting to apply blind</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<!-- 2 · scope and step 1 -->
+<section class="page">
+  <div class="run"><span>SOP-03 Find faster settings</span><span>Scope, and step 1 of 3</span></div>
+  <h2>What the search covers</h2>
+  <p class="lede">The search finds the fastest scan rate at which the twin's height stays within a tolerance of the surface, and the gains to use at that rate. Its result is a prediction to try on the instrument, not a setting to apply blind.</p>
+  <table class="t">
+    <tr><th style="width:2.1in">Covered</th><th>Detail</th></tr>
+    <tr><td><b>Scan rate</b></td><td>From half the measured rate upward in steps of about 1.4 times, to a maximum of 20 Hz unless a lower one is given</td></tr>
+    <tr><td><b>Integral and proportional gain</b></td><td>Tried together at each rate, keeping the ratio the scan was taken with. The lowest stable gain within 10 % of the best error is chosen</td></tr>
+    <tr><td><b>Gain ceiling</b></td><td>Gains above 5 in the twin's own units are not recommended, because the twin's loop overshoots edges there</td></tr>
+  </table>
+  <div class="note"><b>Not covered.</b> The setpoint, the drive amplitude, the scan size and the number of lines. They stay as the scan was taken.</div>
+  <h3>Before starting</h3>
+  <ul class="check">
+    <li>The twin is calibrated and the profile applied (SOP-02)</li>
+    <li>The scan of the area to be imaged is loaded in <b>Measured scans…</b></li>
+    <li>The tolerance is decided: how far, in nm RMS, the height may be from the surface</li>
+  </ul>
+
+  <div class="step" style="margin-top:16pt">Step 1</div>
+  <h2>Run the search in the exhibit</h2>
+  <ol class="proc">
+    <li>On the scan's card, leave <b>Tolerance</b> empty to mean <i>no worse than this scan as taken</i>, or type a value in nm RMS.</li>
+    <li>Press <b>Find faster settings</b>. The twin scans the surface at each rate.</li>
+    <li>Read the table (Fig. 1). The first row is the scan as taken; the highlighted row is the recommendation. The last column says why each other row was not chosen:
+      <table class="t">
+        <tr><th style="width:2.1in">Remark in the last column</th><th>Meaning</th></tr>
+        <tr><td>recommended</td><td>The fastest rate that stays within the tolerance</td></tr>
+        <tr><td>the loop oscillates</td><td>No stable gain was found at this rate</td></tr>
+        <tr><td>the tip loses the surface</td><td>The tip parachutes off falling edges</td></tr>
+        <tr><td>outside the tolerance</td><td>Stable, but the height error is too large</td></tr>
+      </table></li>
+    <li>Press <b>Use these settings in the twin</b>, then <b>Scan this surface in the twin</b> to watch the twin image the measured surface at the recommended settings.</li>
+  </ol>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>2</span></div>
+</section>
+
+<!-- 3 · figure, step 2 -->
+<section class="page">
+  <div class="run"><span>SOP-03 Find faster settings</span><span>Step 2 of 3</span></div>
+  <div class="step">Step 2</div>
+  <h2>Or run it from the command line</h2>
+  <div class="cols">
+    <div>
+      <p>The calibration command prints the same table for every scan after it has fitted them:</p>
+      <pre><code>node tools/calibrate.mjs /path/to/scans/*.spm --max-rate 4</code></pre>
+      <table class="t">
+        <tr><th style="width:1.15in">Option</th><th>Effect</th></tr>
+        <tr><td><code>--tolerance 1.5</code></td><td>Allowed height error in nm RMS. Left out: no worse than each scan as taken</td></tr>
+        <tr><td><code>--max-rate 4</code></td><td>Fastest scan rate to consider, in Hz</td></tr>
+        <tr><td><code>--max-gain 5</code></td><td>Highest gain to recommend, in the twin's own units</td></tr>
+        <tr><td><code>--no-optimise</code></td><td>Calibrate only, no search</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="note caution" style="margin-top:0"><b>Caution.</b> The connector refuses a scan rate above 4 Hz (SOP-01, Part B). The search in the exhibit goes up to 20 Hz, so it can recommend a rate the connector will not send, as in Fig. 1. Use <code>--max-rate 4</code> on the command line when the result is to be sent through the connector.</div>
+      <div class="note"><b>Note.</b> The gains in the table are in the instrument's own units: the gain scale from SOP-02 has already been applied.</div>
+    </div>
+  </div>
+  <figure class="fig ui" style="margin-top:12pt"><img src="fig/measured_faster.jpg" alt="" style="width:4.9in"><figcaption><b>Fig. 1.</b> The search on a generated scan taken at 2 Hz with gains 2 / 5. The twin recommends 5.66 Hz with gains 10.9 / 27.3: a height error of 31.4 nm RMS, against 41.6 nm RMS for the scan as taken. Above that rate the tip loses the surface on falling edges.</figcaption></figure>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>3</span></div>
+</section>
+
+<!-- 4 · step 3 and trust -->
+<section class="page">
+  <div class="run"><span>SOP-03 Find faster settings</span><span>Step 3 of 3</span></div>
+  <div class="step">Step 3</div>
+  <h2>Take the result to the instrument</h2>
+  <ol class="proc">
+    <li>Start from the settings the scan was taken with, tip engaged on the same area.</li>
+    <li>Raise the gains toward the recommended values in two or three steps. After each step, look for ringing on edges in the error channel.</li>
+    <li>Raise the scan rate toward the recommended value in steps. After each step, compare trace with retrace.</li>
+    <li>If ringing appears, lower the gains until it stops and stay at that rate.</li>
+    <li>Save a scan at the final settings, with trace and retrace of the height and the error channel.</li>
+    <li>Load that scan in <b>Measured scans…</b>. Its trace − retrace difference, compared with the twin's prediction for the same settings, shows how far the twin can be trusted on this sample.</li>
+  </ol>
+  <p>The same steps can be sent from the twin through the connector once Part E of SOP-01 has passed.</p>
+  <p class="result"><b>Result.</b> A scan at the fastest settings the instrument holds without ringing, and a measure of how close the twin's prediction was.</p>
+
+  <h2 style="margin-top:18pt">How far to trust it</h2>
+  <ul class="plain">
+    <li>The recommendation holds for the surface that was loaded, in the mode and with the probe it was scanned with.</li>
+    <li>When the calibration found only a lower limit for the gain scale, the instrument may track better than predicted, so the recommendation is conservative.</li>
+    <li>The search has been checked only against a simulated instrument. There, a scan taken at 1 Hz led to a recommendation of 4 Hz, and the trace − retrace difference at 4 Hz was 31.1 nm against 32.6 nm at 1 Hz. It has not yet been checked on the AFM.</li>
+  </ul>
+  <h3>Record</h3>
+  <table class="t">
+    <tr><th></th><th>Item</th><th>Value</th></tr>
+    <tr><td class="box"></td><td>Scan file, mode, probe</td><td>________________________________</td></tr>
+    <tr><td class="box"></td><td>Profile in use (gain scale, height noise)</td><td>________________________________</td></tr>
+    <tr><td class="box"></td><td>Tolerance</td><td>______ nm RMS, or as taken</td></tr>
+    <tr><td class="box"></td><td>As taken: rate, gains, error</td><td>______ Hz; ______ / ______ ; ______ nm RMS</td></tr>
+    <tr><td class="box"></td><td>Recommended: rate, gains, error</td><td>______ Hz; ______ / ______ ; ______ nm RMS</td></tr>
+    <tr><td class="box"></td><td>Reached on the instrument without ringing</td><td>______ Hz; ______ / ______</td></tr>
+    <tr><td class="box"></td><td>Trace − retrace: measured, and the twin's prediction</td><td>______ nm; ______ nm</td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>4</span></div>
+</section>
+
+<!-- 5 · back cover -->
+<section class="page back">
+  <h2 style="font-size:32pt;margin-bottom:12pt">Open Measured scans</h2>
+  <p class="lede" style="color:#c3d3e1">The link opens AFM-view. Open Digital twin in the controls, then Measured scans…, load a scan and press Find faster settings.</p>
+  <div style="display:flex;gap:22pt;align-items:center;margin:22pt 0 28pt">
+    <div class="qr" id="qr"></div>
+    <div>
+      <p style="margin:0 0 4pt;color:#9fb4c6">AFM-view</p>
+      <p style="font-size:11pt;margin:0 0 10pt"><a id="link" href=""></a></p>
+      <p style="color:#9fb4c6;margin:0">A computer is best: the search runs in the browser.</p>
+    </div>
+  </div>
+  <div class="cols3">
+    <div><h3>The command</h3><p>tools/calibrate.mjs in the repository prints the same table, with a ceiling on the rate and on the gain.</p></div>
+    <div><h3>Related procedures</h3><p>SOP-02 Calibrate the twin. SOP-01 Connect the twin to the AFM, for sending the settings.</p></div>
+    <div><h3>What was tested</h3><p>The search, against a simulated instrument with a hidden gain scale. Not yet on an AFM.</p></div>
+  </div>
+  <div class="fine">
+    <div>SOP-03 Find faster settings, draft 1, December 2026<br>Results from the twin are predictions, not measurements.<br>© 2026 Roberto dos Reis</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<script>
+  const url = 'https://advanced-em.github.io/AFM-view/';
+  const a = document.getElementById('link'); a.href = url; a.textContent = url.replace('https://', '');
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch { /* offline: link only */ }
+</script>
+</body>
+</html>

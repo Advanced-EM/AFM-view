@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guides · Probing with a Tip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #050608; --ink: #e6eef5; --muted: #93a6b8; --accent: #6fd6ff; --line: #1f2a37; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 'IBM Plex Sans', system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font: 400 44px/1.05 'Instrument Serif', Georgia, serif; margin: 0 0 8px; }
+  h1 em { color: var(--accent); }
+  p { color: var(--muted); }
+  a { color: var(--accent); }
+  .g { display: grid; grid-template-columns: 120px 1fr; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+  .g img { width: 120px; aspect-ratio: 0.77; object-fit: cover; background: #000; }
+  .g b { display: block; font-weight: 600; color: var(--ink); }
+  .g span { color: var(--muted); font-size: 14px; }
+  .g:hover b { color: var(--accent); }
+  .fine { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../../">← AFM-view</a></p>
+  <h1>Procedures and <em>guides</em></h1>
+  <p>Printable procedures for using AFM-view as a digital twin of an instrument, with figures taken from the exhibit. These are first drafts: the steps that touch a real AFM have not been run on one yet, and each guide says which. Follow your facility's procedures and the manufacturer's documentation; they take precedence.</p>
+  <a class="g" href="pdf/sop-01-connect-and-control.pdf"><img src="fig/exhibit.jpg" alt="" style="object-position:48% 50%"><div><b>SOP-01 · Connect the twin to the AFM</b><span>Safety rules, a dry run with no hardware, the one-time NanoScope binding, a read-only check of every value, calibration, sending settings within the owner's limits, shutdown, troubleshooting and a session record. 12 pages, PDF.</span></div></a>
+  <a class="g" href="pdf/sop-02-calibrate-the-twin.pdf"><img src="fig/measured_fit.jpg" alt="" style="object-position:0 0"><div><b>SOP-02 · Calibrate the twin</b><span>Fit the feedback gain scale and the height noise from scans saved on the instrument: taking the scans, checking that a file is read correctly, fitting from the command line or in the exhibit, and when to accept the result. 6 pages, PDF.</span></div></a>
+  <a class="g" href="pdf/sop-03-find-faster-settings.pdf"><img src="fig/measured_faster.jpg" alt="" style="object-position:0 100%"><div><b>SOP-03 · Find faster settings</b><span>Let the calibrated twin look for the fastest scan rate within a height tolerance, with the gains to use, and take the result to the instrument in steps. 5 pages, PDF.</span></div></a>
+  <a class="g" href="pdf/sop-04-nanoscope-binding.pdf"><img src="fig/connect_read.jpg" alt="" style="object-position:0 0"><div><b>SOP-04 · Write the NanoScope binding</b><span>The thirteen methods between the connector and NanoScope, the order to fill and test them, the parameter names and units the adapter expects, and the questions still open. 5 pages, PDF.</span></div></a>
+  <a class="g" href="pdf/sop-05-operator-checklist.pdf"><img src="fig/connect_stop.jpg" alt="" style="object-position:0 0"><div><b>SOP-05 · Operator checklist</b><span>One page to keep at the instrument for a session in which the twin sends settings: before, start, while driving, end, and when to stop at once. 1 page, PDF.</span></div></a>
+  <p class="fine">The same guides as web pages: <a href="sop-01-connect-and-control.html">SOP-01</a> · <a href="sop-02-calibrate-the-twin.html">SOP-02</a> · <a href="sop-03-find-faster-settings.html">SOP-03</a> · <a href="sop-04-nanoscope-binding.html">SOP-04</a> · <a href="sop-05-operator-checklist.html">SOP-05</a><br>© 2026 Roberto dos Reis</p>
+</main>
+</body>
+</html>

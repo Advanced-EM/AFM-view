@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOP-01 Connect the twin to the AFM · Probing with a Tip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="guide.css?v=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="page cover">
+  <div class="top">
+    <div class="brandline"><span>Standard operating procedure SOP-01</span><span>Digital twin</span></div>
+    <h1>Connect the twin<br><em>to the AFM</em></h1>
+    <p class="sub" style="max-width:5.6in">Link the AFM-view digital twin to a Bruker Dimension-class AFM running NanoScope: a dry run with no hardware, the one-time binding, a read-only check of every value, calibration, and then letting the twin send scan settings within limits the instrument's owner has set.</p>
+  </div>
+  <div class="shot"><img src="fig/exhibit.jpg" alt=""></div>
+  <div class="bottom">
+    <div class="doc"><b>SOP-01</b>, draft 1, December 2026<br>For trained AFM operators who are comfortable with a terminal<br>Not yet run on a real instrument: Parts C and E wait on the NanoScope binding</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<!-- 2 · scope -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Scope and status</span></div>
+  <h2>Scope and status</h2>
+  <p class="lede">This procedure links the AFM-view digital twin to the AFM so the twin can read the instrument, be calibrated against it, and send it scan settings. It does not replace the instrument's own operating procedure: probe loading, laser alignment, tuning and engaging follow that procedure.</p>
+  <svg class="diagram" viewBox="0 0 700 132" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, sans-serif" font-size="11">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5d6773"/></marker></defs>
+    <rect x="6" y="6" width="530" height="120" rx="6" fill="none" stroke="#cfd6dd" stroke-dasharray="4 3"/>
+    <text x="16" y="22" fill="#5d6773" font-size="10">Instrument computer (127.0.0.1)</text>
+    <rect x="20" y="40" width="140" height="66" rx="4" fill="#fff" stroke="#1a1f26"/>
+    <text x="90" y="64" text-anchor="middle" font-weight="600">The exhibit</text><text x="90" y="80" text-anchor="middle" fill="#5d6773" font-size="9.5">browser · the twin</text><text x="90" y="94" text-anchor="middle" fill="#5d6773" font-size="9.5">Connections window</text>
+    <rect x="200" y="34" width="160" height="78" rx="4" fill="#e9f5fb" stroke="#0a5f91" stroke-width="1.4"/>
+    <text x="280" y="56" text-anchor="middle" font-weight="600" fill="#0a5f91">afmview-connect</text><text x="280" y="72" text-anchor="middle" fill="#1a1f26" font-size="9.5">pairing token · limits</text><text x="280" y="86" text-anchor="middle" fill="#1a1f26" font-size="9.5">level · stop · audit log</text><text x="280" y="100" text-anchor="middle" fill="#5d6773" font-size="9.5">port 8802</text>
+    <rect x="400" y="40" width="124" height="66" rx="4" fill="#fff" stroke="#1a1f26"/>
+    <text x="462" y="64" text-anchor="middle" font-weight="600">NanoScope</text><text x="462" y="80" text-anchor="middle" fill="#5d6773" font-size="9.5">reached through</text><text x="462" y="94" text-anchor="middle" fill="#5d6773" font-size="9.5">the binding</text>
+    <rect x="570" y="40" width="120" height="66" rx="4" fill="#fff" stroke="#1a1f26"/>
+    <text x="630" y="70" text-anchor="middle" font-weight="600">The AFM</text><text x="630" y="86" text-anchor="middle" fill="#5d6773" font-size="9.5">controller and head</text>
+    <g stroke="#5d6773" stroke-width="1.2" marker-end="url(#ah)" marker-start="url(#ah)"><line x1="164" y1="73" x2="196" y2="73"/><line x1="364" y1="73" x2="396" y2="73"/><line x1="528" y1="73" x2="566" y2="73"/></g>
+  </svg>
+  <p style="font-size:8.4pt;color:var(--muted);margin-top:-4pt"><b style="color:var(--ink)">Fig. 1.</b> The exhibit never talks to NanoScope directly. The connector in the middle is the only path, and it is where the token, the limits and the level are enforced.</p>
+  <h3>Five parts, done in order</h3>
+  <table class="t">
+    <tr><th></th><th>What it does</th><th>Changes the instrument</th></tr>
+    <tr><td class="n">A</td><td>Dry run against a fake NanoScope on the instrument computer</td><td>No</td></tr>
+    <tr><td class="n">B</td><td>One-time setup of the NanoScope binding</td><td>No</td></tr>
+    <tr><td class="n">C</td><td>Connect read-only and check every reading</td><td>No</td></tr>
+    <tr><td class="n">D</td><td>Calibrate the twin against measured scans (SOP-02)</td><td>No</td></tr>
+    <tr><td class="n">E</td><td>Let the twin send settings and capture frames</td><td><b>Yes</b></td></tr>
+  </table>
+  <p>Each part must pass before the next one starts.</p>
+  <h3>Status in December 2026</h3>
+  <table class="t">
+    <tr><th>Piece</th><th>State</th></tr>
+    <tr><td>Connector service, protocol, limits, pairing token, stop, audit log</td><td>Built. Tested against a simulated AFM and a fake NanoScope, with no hardware.</td></tr>
+    <tr><td>Connections window in the exhibit</td><td>Built. Tested against the same two.</td></tr>
+    <tr><td>NanoScope binding (the calls into NanoScope itself)</td><td><b>Not written.</b> A template exists with every method empty (SOP-04).</td></tr>
+    <tr><td>Parameter names, experiment names and limits in the Bruker adapter</td><td>Written from NanoScope's usual names. Not checked against an installed version.</td></tr>
+    <tr><td>Measured-scan reader and calibration fit</td><td>Built. Run only on generated scan files, not on a scan saved by an instrument.</td></tr>
+  </table>
+  <div class="note caution"><b>Caution.</b> The connector has not yet driven a real AFM. Anything in this procedure that touches the instrument is a first run: treat every check in Parts C and E as required, not optional.</div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>2</span></div>
+</section>
+
+<!-- 3 · safety and what you need -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Safety and requirements</span></div>
+  <h2>Safety rules</h2>
+  <p class="lede">An operator stays at the microscope for the whole session whenever the connector can change anything (levels <code>scan</code> and <code>full</code>).</p>
+  <ol class="proc">
+    <li><b>Read-only first.</b> The connector starts at level <code>read</code>, where nothing on the instrument can change. Move up one level at a time, and only after the level below has passed its checks.</li>
+    <li><b>First driven runs use a sample and a probe you can afford to lose.</b> A calibration grating and a standard tapping probe are the default.</li>
+    <li><b>The operator engages the tip at the instrument.</b> At level <code>scan</code> the twin cannot engage or withdraw, move the stage or change the mode. Level <code>full</code> allows those and is outside this procedure.</li>
+    <li><b>Know both stops before starting.</b> The <b>Stop</b> button in the Connections window withdraws the tip and aborts the scan; it needs no token. NanoScope's own Withdraw is the backup and always takes priority.</li>
+    <li><b>The pairing token stays at the instrument.</b> It is printed in the connector's terminal. Whoever holds it can drive the AFM from that computer.</li>
+    <li><b>Limits are refused, never clamped.</b> A value outside the limits table is rejected and nothing is sent. Do not widen a limit during a session to get a value through.</li>
+    <li><b>The connector does not replace the instrument's protections.</b> If NanoScope warns or the image looks wrong, stop and work at the instrument.</li>
+  </ol>
+  <div class="note"><b>Enforced by the connector.</b> It listens only on the instrument computer (127.0.0.1). The stage and the mode are refused while the tip is on the surface. Settings are refused while a scan is running. A scan is refused with the tip withdrawn. Every write, refusal and stop goes to an audit log.</div>
+  <h2 style="margin-top:16pt">What you need</h2>
+  <table class="t">
+    <tr><th>Item</th><th>Detail</th></tr>
+    <tr><td style="width:1.7in"><b>Instrument computer</b></td><td>NanoScope installed, with its scripting interface available to Python. The connector and the browser both run here.</td></tr>
+    <tr><td><b>Python</b></td><td>3.10 or newer, with NumPy. On Windows, type <code>python</code> where this procedure says <code>python3</code>.</td></tr>
+    <tr><td><b>AFM-view folder</b></td><td>A copy of the repository on the instrument computer.</td></tr>
+    <tr><td><b>Browser</b></td><td>A current browser on the instrument computer. The exhibit loads from <code>https://advanced-em.github.io/AFM-view/</code>, or from a local copy served with <code>python3 -m http.server 8771</code> and opened at <code>http://localhost:8771</code>. Either way it needs internet access, because its 3D library loads from a public CDN. <b>Open question:</b> whether the instrument computer is allowed on the network. If it is not, the exhibit cannot load there, and the connector can only be used from Python on that computer.</td></tr>
+    <tr><td><b>Node.js</b></td><td>Version 22, for the calibration command in Part D. Any computer will do.</td></tr>
+    <tr><td><b>Scripting reference</b></td><td>The manual for the scripting interface of the installed NanoScope version, for Part B.</td></tr>
+    <tr><td><b>Test sample and probe</b></td><td>A calibration grating and a standard tapping probe that can be sacrificed.</td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>3</span></div>
+</section>
+
+<!-- 4 · part A -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Part A</span></div>
+  <div class="step">Part A</div>
+  <h2>Dry run with no hardware</h2>
+  <div class="side" style="grid-template-columns:1fr 3in">
+    <div>
+      <p>This part runs the whole chain against a fake NanoScope, so the software and the operator are both proven before the real instrument is involved. Nothing here reaches the AFM.</p>
+      <ol class="proc">
+        <li>Open a terminal in the AFM-view folder and install the connector:
+          <pre><code>pip install -e tools/connect</code></pre></li>
+        <li>Start the fake NanoScope at the highest level. This is safe only because there is no hardware behind it:
+          <pre><code>afmview-connect serve --adapter bruker \
+  --binding fake --level full</code></pre></li>
+        <li>Read the terminal. It prints the instrument's name, the address (<code>http://127.0.0.1:8802</code>), the list after <code>can be driven:</code>, the <code>pairing token:</code> and the audit log's file name.</li>
+        <li>Open the exhibit in a browser on the same computer. Open <b>Digital twin</b>, then <b>Connections…</b>. One connector is found, named <i>Bruker Dimension Icon (NanoScope (fake, no hardware))</i>.</li>
+        <li>Press <b>Read instrument</b>. A table lists the instrument's values beside the twin's (Fig. 2). Press <b>Copy to the twin</b>.</li>
+        <li>Type the pairing token from the terminal into <b>Pairing token</b>.</li>
+        <li>In the twin, change the scan rate to 2 Hz and engage. Press <b>Send settings…</b>, read the list under <b>Will set:</b> (Fig. 3), then press <b>Send to the instrument</b>.</li>
+        <li>Test a refusal: set the twin's scan rate to 8 Hz and send again. The limit is 4 Hz, so nothing is sent and the window reports <i>Not sent: scan_rate_Hz (8 is outside 0.1…4 Hz)</i>. Set the twin back to 2 Hz.</li>
+      </ol>
+      <div class="note caution"><b>Caution.</b> Every line under <b>Will set:</b> is written to the instrument, including a setpoint whose displayed value looks unchanged (35 → 35 nm in Fig. 3).</div>
+    </div>
+    <div class="stack">
+      <figure class="fig ui"><img src="fig/connect_read.jpg" alt=""><figcaption><b>Fig. 2.</b> The table after <b>Read instrument</b>, here from the fake NanoScope. Rows that differ between the instrument and the twin are in yellow.</figcaption></figure>
+      <figure class="fig ui"><img src="fig/connect_send.jpg" alt=""><figcaption><b>Fig. 3.</b> What will be sent, before it is sent.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>4</span></div>
+</section>
+
+<!-- 5 · part A continued -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Part A, continued</span></div>
+  <div class="step">Part A, continued</div>
+  <h2>A frame, a stop and the log</h2>
+  <ol class="proc" start="9">
+    <li>Press <b>Scan a frame</b>. The frame appears beside the twin's own prediction, each with its height range and its trace − retrace difference (Fig. 4).</li>
+    <li>Press <b>■ Stop</b>. The window reports <i>Stopped: tip withdrawn, running scan aborted</i> (Fig. 5).</li>
+    <li>Open <code>afmview-connect-audit.jsonl</code> in the folder the service was started from. It holds one line for the settings sent, one for the frame and one for the stop.</li>
+    <li>Press Ctrl+C in the terminal to end the service.</li>
+  </ol>
+  <p class="result"><b>Pass.</b> The 8 Hz value was not sent, Stop left the instrument reporting <code>engaged</code> false, and the audit log shows all three entries. Every operator who will drive the AFM does this part once.</p>
+  <div class="stack" style="margin-top:12pt">
+    <figure class="fig ui"><img src="fig/connect_frame.jpg" alt="" style="width:5.4in"><figcaption><b>Fig. 4.</b> The frame from the fake NanoScope (left) beside the twin's prediction (right). The fake is itself a simulation, so this shows the layout, not an agreement with a real instrument.</figcaption></figure>
+    <figure class="fig ui"><img src="fig/connect_stop.jpg" alt="" style="width:3.6in"><figcaption><b>Fig. 5.</b> The connector's card after <b>Stop</b>. The red button is always available and needs no token.</figcaption></figure>
+  </div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>5</span></div>
+</section>
+
+<!-- 6 · part B -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Part B</span></div>
+  <div class="step">Part B</div>
+  <h2>Set up the NanoScope binding (once)</h2>
+  <p class="lede">The binding is one Python file that holds the calls into NanoScope. It is written once per instrument and NanoScope version, by someone with the scripting reference in hand. SOP-04 gives each method in detail.</p>
+  <div class="side" style="grid-template-columns:1fr 2.9in">
+    <div>
+      <ol class="proc">
+        <li>Record the NanoScope version and which scripting interface it offers (Bruker's Python NanoScope API, or the COM interface of older versions).</li>
+        <li>Copy <code>tools/connect/examples/nanoscope_binding.py</code> to a working folder on the instrument computer. The connector is started from that folder so Python can find the file.</li>
+        <li>Fill in the connection in <code>__init__</code> and the four read-only methods: <code>get</code>, <code>experiment</code>, <code>engaged</code> and <code>stage</code>. Leave the others as they are. With only these filled, nothing on the instrument can move.</li>
+        <li>Open <code>tools/connect/afmview_connect/adapters/bruker.py</code> and check three tables against the installed NanoScope:
+          <ul class="plain">
+            <li><code>PARAMS</code>: each parameter name exactly as NanoScope shows it, and its unit;</li>
+            <li><code>EXPERIMENTS</code>: the experiment names installed on this system;</li>
+            <li><code>LIMITS</code>: what the instrument's owner allows for this scanner and these probes.</li>
+          </ul></li>
+        <li>Have the instrument's owner approve the limits and record them in the session record. The values shipped are in the table.</li>
+        <li>Before Part E, fill in <code>set</code>, <code>capture</code>, <code>abort</code> and <code>withdraw</code>.</li>
+      </ol>
+      <div class="note caution"><b>Caution.</b> Stop depends on <code>abort</code> and <code>withdraw</code>. If either is left empty, Stop reports success in the window while the tip stays on the surface.</div>
+      <p class="result"><b>Pass.</b> The file imports without error, and Part C passes with it.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Limits as shipped</h3>
+      <table class="t">
+        <tr><th>Control</th><th>Allowed range</th><th>Largest step</th></tr>
+        <tr><td>Scan size</td><td>0.1 to 90 µm</td><td></td></tr>
+        <tr><td>Scan rate</td><td>0.1 to 4 Hz</td><td></td></tr>
+        <tr><td>Samples per line</td><td>64 to 1024</td><td></td></tr>
+        <tr><td>X and Y offset</td><td>−40 to 40 µm</td><td>20 µm</td></tr>
+        <tr><td>Integral gain</td><td>0.05 to 20</td><td></td></tr>
+        <tr><td>Proportional gain</td><td>0 to 80</td><td></td></tr>
+        <tr><td>Force setpoint</td><td>0.05 to 500 nN</td><td>100 nN</td></tr>
+        <tr><td>Amplitude setpoint</td><td>1 to 200 nm</td><td></td></tr>
+        <tr><td>Lift height</td><td>5 to 300 nm</td><td></td></tr>
+        <tr><td>Sample bias</td><td>−10 to 10 V</td><td>5 V</td></tr>
+      </table>
+      <p style="font-size:8.4pt;color:var(--muted)">A value outside its range, or a change larger than the largest step, is refused and nothing is sent.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>6</span></div>
+</section>
+
+<!-- 7 · part C -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Part C</span></div>
+  <div class="step">Part C</div>
+  <h2>Connect read-only and check every reading</h2>
+  <p class="lede">At this level the twin can only read the instrument. The purpose is to prove that every name and unit arrives correctly before anything is allowed to be written.</p>
+  <ol class="proc">
+    <li>Set up the AFM by its normal procedure: mount the test sample and probe, align the laser, tune, and calibrate the deflection sensitivity and spring constant in NanoScope. Leave the tip withdrawn.</li>
+    <li>In a terminal in the folder that holds the binding, start the connector with no level given:
+      <pre><code>afmview-connect serve --adapter bruker --binding nanoscope_binding:Binding</code></pre></li>
+    <li>Confirm the terminal prints <code>read-only: nothing on the instrument can be changed from here</code>. If it prints <code>can be driven:</code> instead, stop the service and check the command.</li>
+    <li>Open the exhibit on the instrument computer, then <b>Digital twin</b>, then <b>Connections…</b>. The card for the instrument shows <b>read-only</b>.</li>
+    <li>Press <b>Read instrument</b>. Compare the <i>instrument</i> column with NanoScope, row by row:
+      <table class="t">
+        <tr><th>Row in the window</th><th>Must equal in NanoScope</th></tr>
+        <tr><td><code>mode</code></td><td>The open experiment (tapping, contact, PeakForce)</td></tr>
+        <tr><td><code>engaged</code></td><td>false with the tip withdrawn</td></tr>
+        <tr><td><code>scan_size_um</code>, <code>scan_rate_Hz</code>, <code>samples_per_line</code>, <code>scan_angle_deg</code></td><td>Scan Size (µm), Scan Rate (Hz), Samples/Line, Scan Angle</td></tr>
+        <tr><td><code>offset_x_um</code>, <code>offset_y_um</code></td><td>X Offset, Y Offset (µm)</td></tr>
+        <tr><td><code>integral_gain</code>, <code>proportional_gain</code></td><td>Integral Gain, Proportional Gain</td></tr>
+        <tr><td><code>drive_frequency_kHz</code></td><td>Drive Frequency (kHz)</td></tr>
+        <tr><td><code>spring_constant_N_m</code>, <code>deflection_sensitivity_nm_V</code></td><td>Spring Constant (N/m), Deflection Sensitivity (nm/V)</td></tr>
+        <tr><td><code>amplitude_setpoint_nm</code> (tapping)</td><td>Amplitude Setpoint in mV × sensitivity ÷ 1000</td></tr>
+        <tr><td><code>force_setpoint_nN</code> (contact, PeakForce)</td><td>Setpoint in V × sensitivity × spring constant</td></tr>
+      </table></li>
+    <li>Change one value in NanoScope, for example the scan rate from 1.0 to 0.8 Hz. Press <b>Read instrument</b> again and confirm the new value arrives.</li>
+    <li>Engage at the instrument. Read again and confirm <code>engaged</code> is now true.</li>
+    <li>Tick <b>Twin follows the instrument</b>. The twin takes the instrument's settings as they change; a reminder reading <i>Mirroring</i> stays on screen. Untick it when done.</li>
+    <li>Withdraw at the instrument.</li>
+  </ol>
+  <p class="result"><b>Pass.</b> Every row matches NanoScope in value and unit, in both the withdrawn and the engaged state. A row that is missing or wrong is fixed in the binding or in <code>PARAMS</code>, the service is restarted, and this part is repeated from step 2. Do not go to Part E with any row unexplained.</p>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>7</span></div>
+</section>
+
+<!-- 8 · part D and the start of part E -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Parts D and E</span></div>
+  <div class="step">Part D</div>
+  <h2>Calibrate the twin against measured scans</h2>
+  <p>Calibration needs only scan files saved by the instrument, so it can be done before Parts B and C are complete. SOP-02 is the full guide; the steps are:</p>
+  <ol class="proc">
+    <li>On the test sample, save two or three scans of the same area at different scan rates, each with Height Sensor and the error channel, trace and retrace. Note the gains used.</li>
+    <li>Check that one file is read correctly, and compare the mode, scan rate, gains and height range it prints with what NanoScope shows for that file:
+      <pre><code>node tools/calibrate.mjs /path/to/one-scan.spm --inspect</code></pre></li>
+    <li>Fit all the scans and save the instrument profile:
+      <pre><code>node tools/calibrate.mjs /path/to/scans/*.spm --out my-afm.json</code></pre></li>
+    <li>In the exhibit, open <b>Digital twin</b>, then <b>Measured scans…</b>, choose the same files, and press <b>Apply to the instrument profile</b>.</li>
+  </ol>
+  <p class="result"><b>Pass.</b> At least one scan is fitted without being marked rough, and the scans agree on the gain scale within a factor of 1.6.</p>
+
+  <div class="step" style="margin-top:18pt">Part E</div>
+  <h2>Let the twin send settings</h2>
+  <p class="lede">At level <code>scan</code> the twin can set the scan size, rate, lines, offsets, gains, setpoints, lift height and bias within the approved limits, and can capture frames. The operator still engages and withdraws at the instrument.</p>
+  <h3>Before starting, all of these are true</h3>
+  <ul class="check">
+    <li>Part A done by this operator</li>
+    <li>Part C passed with this binding and this NanoScope version</li>
+    <li><code>set</code>, <code>capture</code>, <code>abort</code> and <code>withdraw</code> are filled in the binding</li>
+    <li>Limits approved by the instrument's owner</li>
+    <li>Test sample and sacrificial probe mounted</li>
+    <li>Operator at the microscope, NanoScope's Withdraw within reach</li>
+  </ul>
+  <div class="note"><b>Note.</b> The twin's recommended settings are predictions. A gain that tracks well in the twin is a starting point on the instrument, not a guarantee.</div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>8</span></div>
+</section>
+
+<!-- 9 · part E procedure -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Part E, procedure</span></div>
+  <div class="step">Part E, procedure</div>
+  <h2>Send settings, one at a time</h2>
+  <ol class="proc">
+    <li>At the instrument, engage on the test sample with the usual settings and get a stable image. Write the settings in the session record.</li>
+    <li>Stop the read-only connector with Ctrl+C and start it at level <code>scan</code>:
+      <pre><code>afmview-connect serve --adapter bruker --binding nanoscope_binding:Binding --level scan</code></pre></li>
+    <li>Confirm the terminal lists the controls after <code>can be driven:</code> and that <code>engaged</code>, <code>mode</code> and the stage are not among them. Note the pairing token.</li>
+    <li>In the exhibit, reopen <b>Connections…</b>. Press <b>Read instrument</b>, then <b>Copy to the twin</b>. The twin now starts from the instrument's own settings, so only what you change next will be sent.</li>
+    <li><b>Test Stop first.</b> Press <b>■ Stop</b> and confirm at the instrument that the scan has ended and the tip is withdrawn. If the tip is still engaged, withdraw in NanoScope, end the session and fix the binding. Otherwise re-engage at the instrument.</li>
+    <li>Type the pairing token into <b>Pairing token</b>.</li>
+    <li>In the twin, change one setting by a small amount, for example the scan rate from 1.0 to 1.2 Hz. Press <b>Send settings…</b>. Read every line under <b>Will set:</b>; if it lists anything unexpected, press <b>Cancel</b>. Otherwise press <b>Send to the instrument</b>.</li>
+    <li>Confirm the new value in NanoScope and that the image is still stable.</li>
+    <li>Set the twin's scan rate above the limit and press <b>Send settings…</b>. Confirm the window reports <b>Not sent</b> and NanoScope is unchanged. Set the twin back.</li>
+    <li>Move toward the settings the twin recommends in steps, gains first from the lower value. After each step, compare trace with retrace at the instrument and watch for ringing.</li>
+    <li>Press <b>Scan a frame</b>. The measured frame appears beside the twin's prediction, each with its trace − retrace difference. Press <b>Download (.npz)</b> to keep it.</li>
+    <li>Use <b>Instrument follows the twin</b> only after steps 5 to 11 have passed. It sends each change as it is made and ends by itself at the first value the instrument would refuse. A reminder reading <i>Driving</i> stays on screen.</li>
+  </ol>
+  <p class="result"><b>Pass.</b> Stop withdrew the tip, one sent value arrived unchanged, the out-of-limit value was not sent, and a frame came back with the scan size and line count NanoScope shows.</p>
+  <div class="note caution"><b>Stop at once if</b> Stop does not withdraw the tip, a value arrives at NanoScope different from the one sent, or the window shows a value that NanoScope does not. In each case withdraw in NanoScope, end the connector, and do not drive again until the cause is found.</div>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>9</span></div>
+</section>
+
+<!-- 10 · troubleshooting -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>If something goes wrong</span></div>
+  <h2>If something goes wrong</h2>
+  <p class="lede">If the tip or the sample is at risk, withdraw in NanoScope first and read this table afterwards.</p>
+  <table class="t">
+    <tr><th style="width:2.2in">What you see</th><th>Likely cause</th><th>What to do</th></tr>
+    <tr><td>Connections shows <i>None found</i></td><td>The service is not running, runs on another port, or the browser is on another computer</td><td>Start the service; open the exhibit on the instrument computer; for another port use <b>Add an address</b></td></tr>
+    <tr><td><code>origin not allowed</code></td><td>The exhibit was opened from a site the connector does not accept</td><td>Open it from <code>https://advanced-em.github.io/AFM-view/</code> or <code>http://localhost:8771</code></td></tr>
+    <tr><td><code>wrong or missing pairing token</code></td><td>The token was mistyped, or the service was restarted</td><td>Type the token now shown in the connector's terminal</td></tr>
+    <tr><td><code>the Bruker adapter needs --binding</code></td><td>The start command names no binding</td><td>Add <code>--binding nanoscope_binding:Binding</code></td></tr>
+    <tr><td><code>NotImplementedError</code> in the terminal</td><td>A method the level needs is still empty in the binding</td><td>Fill it in (Part B) and restart</td></tr>
+    <tr><td>A row is missing after <b>Read instrument</b></td><td>The name in <code>PARAMS</code> is not what NanoScope calls it, or the mode does not have it</td><td>Correct the name and repeat Part C</td></tr>
+    <tr><td>A value is off by 1000 or by a fixed factor</td><td>The binding returns a different unit than <code>PARAMS</code> expects</td><td>Correct the factor in <code>PARAMS</code> and repeat Part C</td></tr>
+    <tr><td><b>Not sent:</b> followed by a reason</td><td>The value is outside a limit, the step is too large, or the control needs the tip withdrawn</td><td>Change the twin's value. Do not widen the limit mid-session</td></tr>
+    <tr><td><code>the tip is withdrawn: engage before scanning</code></td><td>A frame was asked for with the tip up</td><td>Engage at the instrument</td></tr>
+    <tr><td><code>withdraw the tip before tuning the cantilever</code></td><td>A tune was asked for with the tip engaged</td><td>Withdraw at the instrument</td></tr>
+    <tr><td><code>the instrument is in … mode, not …</code></td><td>The twin is in a different mode</td><td>Press <b>Read instrument</b>, then <b>Copy to the twin</b></td></tr>
+    <tr><td><code>the instrument is set to … samples per line</code></td><td>The twin asks for a different number of lines</td><td>Copy to the twin, or send <code>samples_per_line</code> first</td></tr>
+    <tr><td>A setpoint needs <i>the deflection sensitivity and spring constant</i></td><td>The probe is not calibrated in NanoScope</td><td>Calibrate it there, then read again</td></tr>
+    <tr><td><i>Lost the instrument</i> or <i>Stopped following</i></td><td>The service ended, or the instrument refused a value</td><td>Read the reason shown, check the terminal, start again from Part E step 4</td></tr>
+    <tr><td>Stop reports success but the tip is engaged</td><td><code>withdraw</code> or <code>abort</code> is empty in the binding</td><td>Withdraw in NanoScope, end the session, fill both methods</td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>10</span></div>
+</section>
+
+<!-- 11 · shut down and session record -->
+<section class="page">
+  <div class="run"><span>SOP-01 Connect the twin to the AFM</span><span>Shut down and session record</span></div>
+  <h2>Shut down</h2>
+  <ol class="proc">
+    <li>Untick <b>Instrument follows the twin</b> and <b>Twin follows the instrument</b>.</li>
+    <li>Withdraw the tip at the instrument.</li>
+    <li>Press Ctrl+C in the connector's terminal. The pairing token is void from that moment; the next start prints a new one.</li>
+    <li>Restore in NanoScope any setting the next user would not expect.</li>
+    <li>Copy <code>afmview-connect-audit.jsonl</code> and any downloaded frames to the session's folder, and complete the session record.</li>
+    <li>Finish with the instrument's normal shutdown procedure.</li>
+  </ol>
+  <h2 style="margin-top:14pt">Session record</h2>
+  <p class="lede">One record per session, kept with the audit log.</p>
+  <table class="t rec">
+    <tr><th style="width:2.9in">Field</th><th>Entry</th></tr>
+    <tr><td>Date, operator</td><td></td></tr>
+    <tr><td>Instrument, scanner, NanoScope version</td><td></td></tr>
+    <tr><td>Binding file and its date</td><td></td></tr>
+    <tr><td>Connector level (<code>read</code> or <code>scan</code>)</td><td></td></tr>
+    <tr><td>Limits in force, approved by</td><td></td></tr>
+    <tr><td>Sample, probe (type, spring constant, sensitivity)</td><td></td></tr>
+    <tr><td>Mode and settings at the start (size, rate, lines, gains, setpoint)</td><td></td></tr>
+    <tr><td>Part C: rows that did not match, and the fix</td><td></td></tr>
+    <tr><td>Part E: Stop tested and tip seen withdrawn (yes / no)</td><td></td></tr>
+    <tr><td>Settings sent, and the result at the instrument</td><td></td></tr>
+    <tr><td>Twin profile used (file, gain scale, height noise)</td><td></td></tr>
+    <tr><td>Frames saved (file names)</td><td></td></tr>
+    <tr><td>Refusals, stops, anything unexpected</td><td></td></tr>
+    <tr><td>Audit log file</td><td></td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>11</span></div>
+</section>
+
+<!-- 12 · back cover -->
+<section class="page back">
+  <h2 style="font-size:32pt;margin-bottom:12pt">Open the exhibit</h2>
+  <p class="lede" style="color:#c3d3e1">The link opens AFM-view. The connector is found under Digital twin, then Connections…, when the exhibit runs on the instrument computer.</p>
+  <div style="display:flex;gap:22pt;align-items:center;margin:22pt 0 28pt">
+    <div class="qr" id="qr"></div>
+    <div>
+      <p style="margin:0 0 4pt;color:#9fb4c6">AFM-view</p>
+      <p style="font-size:11pt;margin:0 0 10pt"><a id="link" href=""></a></p>
+      <p style="color:#9fb4c6;margin:0">Use the instrument computer: the connector answers only there.</p>
+    </div>
+  </div>
+  <div class="cols3">
+    <div><h3>The connector</h3><p>tools/connect/README.md in the repository: the protocol, the levels, the adapters and the audit log.</p></div>
+    <div><h3>Related procedures</h3><p>SOP-02 Calibrate the twin. SOP-03 Find faster settings. SOP-04 Write the NanoScope binding. SOP-05 Operator checklist.</p></div>
+    <div><h3>What was tested</h3><p>Part A, on a fake NanoScope with no hardware. Parts C and E have not been run on an instrument.</p></div>
+  </div>
+  <div class="fine">
+    <div>SOP-01 Connect the twin to the AFM, draft 1, December 2026<br>The instrument's own procedure and its owner's limits take precedence over anything here.<br>© 2026 Roberto dos Reis</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<script>
+  const url = 'https://advanced-em.github.io/AFM-view/';
+  const a = document.getElementById('link'); a.href = url; a.textContent = url.replace('https://', '');
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch { /* offline: link only */ }
+</script>
+</body>
+</html>

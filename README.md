@@ -55,6 +55,23 @@ operating modes.
 - **Experiments:** *Tune the feedback* (parachuting, tracking, ringing), *Lift off the surface* (MFM lift height), *Write, then read* (pole ferroelectric domains, read them with PFM), and a fly-through tour.
 - **Keys:** `` ` `` set-up, `1`–`0`, `-`, `=`, `\`, `;`, `'` the modes in order, `Space` withdraw or engage, `C` clarity, `L` labels, `H` hood, `R` reset the view, `X` enlarge the results, `I` acquire, `/` AI mode, `M` hold to talk, `T` training, `P` Python, `N` auto-narration, `[` and `]` hide or show the side panels, `Enter` write the lithography path, `Esc` close.
 
+## Guides
+
+Printable procedures for using the twin with an instrument are in [`docs/guides/`](docs/guides/) (web pages, and PDFs
+in `docs/guides/pdf/`), linked from the exhibit as *Guides (PDF)*:
+
+| Guide | What it covers |
+| --- | --- |
+| SOP-01 Connect the twin to the AFM | Safety rules, a dry run with no hardware, the NanoScope binding, a read-only check, sending settings, troubleshooting, a session record |
+| SOP-02 Calibrate the twin | Fitting the gain scale and height noise from measured scans |
+| SOP-03 Find faster settings | The search with the calibrated twin, and taking its result to the instrument |
+| SOP-04 Write the NanoScope binding | The methods, the order to fill and test them, the names and units expected |
+| SOP-05 Operator checklist | One page for a session in which the twin sends settings |
+
+They are first drafts: only the dry run has been done (on a fake NanoScope); the steps that touch a real AFM have not
+been run on one. `node tools/guide-figs.mjs` retakes the figures from the exhibit and `node tools/guides.mjs` prints
+the PDFs; both need Chrome.
+
 ## Run
 
 ```bash
@@ -101,6 +118,7 @@ The same checks run on every push and pull request (`.github/workflows/tests.yml
 | `tools/afmview-py/`, `tools/afmview-mcp/`, `tools/headless.mjs` | Python package, MCP server, headless runner |
 | `tools/connect/` | `afmview-connect`: the service at the instrument, the test AFM, the Bruker NanoScope adapter |
 | `tools/calibrate.mjs` | The same calibration and search from a terminal |
+| `docs/guides/`, `tools/guide-figs.mjs`, `tools/guides.mjs` | The printable guides; their screenshots from the exhibit; their PDFs |
 
 ## License
 

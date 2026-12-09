@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOP-05 Operator checklist · Probing with a Tip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="guide.css?v=1">
+</head>
+<body>
+
+<!-- one page, to keep at the instrument -->
+<section class="page">
+  <div class="run"><span>SOP-05 Operator checklist</span><span>Driven session, connector at level scan</span></div>
+  <div class="step">SOP-05 · keep at the instrument</div>
+  <h2>Operator checklist</h2>
+  <p class="lede">One page for a session in which the twin sends settings to the AFM (connector at level <code>scan</code>). It summarises SOP-01 and does not replace it.</p>
+  <div class="cols" style="margin-top:6pt">
+    <div>
+      <h3 style="margin-top:6pt">Before the session</h3>
+      <ul class="check">
+        <li>I have done the dry run (SOP-01, Part A)</li>
+        <li>The read-only check (SOP-01, Part C) passed with this binding and this NanoScope version</li>
+        <li>Limits approved by the instrument's owner</li>
+        <li>Test sample and sacrificial probe mounted, probe calibrated in NanoScope</li>
+        <li>I know where Withdraw is in NanoScope</li>
+      </ul>
+      <h3>Start</h3>
+      <ul class="check">
+        <li>Tip engaged at the instrument, stable image, settings written down</li>
+        <li>Connector started:
+          <pre><code>afmview-connect serve --adapter bruker \
+  --binding nanoscope_binding:Binding \
+  --level scan</code></pre></li>
+        <li>Terminal lists <code>can be driven:</code> without <code>engaged</code>, <code>mode</code> or the stage</li>
+        <li>Exhibit open on the instrument computer: <b>Digital twin</b>, <b>Connections…</b></li>
+        <li><b>Read instrument</b>, then <b>Copy to the twin</b></li>
+        <li><b>Stop</b> pressed once and the tip seen withdrawn; re-engaged at the instrument</li>
+        <li>Pairing token typed in</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:6pt">While driving</h3>
+      <ul class="check">
+        <li>One change at a time; every line under <b>Will set:</b> read before <b>Send to the instrument</b></li>
+        <li>Value confirmed in NanoScope after each send</li>
+        <li>Gains raised from below; trace compared with retrace after each step</li>
+        <li>On ringing, a warning in NanoScope or an image that looks wrong: <b>Stop</b>, or Withdraw in NanoScope</li>
+        <li><b>Instrument follows the twin</b> used only after single sends have worked</li>
+      </ul>
+      <h3>End</h3>
+      <ul class="check">
+        <li>Follow and mirror unticked</li>
+        <li>Tip withdrawn at the instrument</li>
+        <li>Connector ended with Ctrl+C</li>
+        <li>NanoScope settings restored for the next user</li>
+        <li>Audit log and frames saved; session record completed</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note caution" style="margin-top:14pt"><b>Stop at once if</b>
+    <ul class="plain" style="margin-top:4pt">
+      <li>Stop does not withdraw the tip</li>
+      <li>A value arrives at NanoScope different from the one sent</li>
+      <li>The window shows a value that NanoScope does not</li>
+    </ul>
+    In each case withdraw in NanoScope, end the connector, and do not drive again until the cause is found.
+  </div>
+  <table class="t" style="margin-top:14pt">
+    <tr><th>Date</th><th>Operator</th><th>Sample and probe</th><th>Audit log file</th></tr>
+    <tr><td style="height:26pt"></td><td></td><td></td><td></td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view · SOP-05, draft 1, December 2026 · © 2026 Roberto dos Reis</span><span>1</span></div>
+</section>
+</body>
+</html>

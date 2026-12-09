@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SOP-02 Calibrate the twin · Probing with a Tip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="guide.css?v=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="page cover">
+  <div class="top">
+    <div class="brandline"><span>Standard operating procedure SOP-02</span><span>Digital twin</span></div>
+    <h1>Calibrate<br><em>the twin</em></h1>
+    <p class="sub" style="max-width:5.6in">Fit the twin's feedback gain scale and height noise from scans saved on the AFM: how to take the scans, how to check that a file is read correctly, how to fit from the command line or in the exhibit, and when to accept the result.</p>
+  </div>
+  <div class="shot tall"><img src="fig/measured_fit.jpg" alt=""></div>
+  <div class="bottom">
+    <div class="doc"><b>SOP-02</b>, draft 1, December 2026<br>For AFM users who want the twin to behave like their instrument<br>Needs only scan files, not a live connection</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<!-- 2 · scope and step 1 -->
+<section class="page">
+  <div class="run"><span>SOP-02 Calibrate the twin</span><span>Scope, and step 1 of 4</span></div>
+  <h2>What is fitted</h2>
+  <p class="lede">Calibration fits two numbers of the twin's instrument profile from scans saved on the AFM. It needs only the scan files, so it can be done before the twin is ever connected to the instrument (SOP-01).</p>
+  <table class="t">
+    <tr><th style="width:1.1in">Quantity</th><th>Meaning</th><th>How it is found</th></tr>
+    <tr><td><b>Gain scale</b></td><td>How many of the twin's gain units one unit of the instrument's integral or proportional gain is worth</td><td>The twin scans the measured surface at the settings the scan was taken with. The gain scale is adjusted until the twin's trace − retrace difference matches the measured one.</td></tr>
+    <tr><td><b>Height noise</b></td><td>RMS noise of the height channel per pixel</td><td>From the pixel-to-pixel difference between trace and retrace</td></tr>
+  </table>
+  <p>A second estimate of the gain scale comes from the height and the error channel of one direction. It is used when a file holds only one direction, or when trace − retrace gives only a lower limit.</p>
+  <div class="note"><b>Not fitted.</b> The tip shape, creep, drift and the setpoint.</div>
+
+  <div class="step" style="margin-top:16pt">Step 1</div>
+  <h2>Take the scans</h2>
+  <table class="t">
+    <tr><th style="width:3.4in">Do this</th><th>Because</th></tr>
+    <tr><td>Save Height Sensor in both trace and retrace</td><td>The fit compares the two directions</td></tr>
+    <tr><td>Save the error channel in both directions (Amplitude Error, Deflection Error or Peak Force Error)</td><td>It sharpens the surface estimate and allows the second estimate</td></tr>
+    <tr><td>Scan an area with relief, such as grating steps</td><td>A flat area shows no lag, so there is nothing to fit</td></tr>
+    <tr><td>Scan fast enough that trace and retrace visibly differ</td><td>That difference is the signal</td></tr>
+    <tr><td>Keep it slow enough that one direction still settles on each feature</td><td>If neither direction settles, the surface is unknown and the fit is marked rough</td></tr>
+    <tr><td>Take two or three scan rates on the same area</td><td>The fits should agree with each other</td></tr>
+    <tr><td>Write down the gains, setpoint and free amplitude</td><td>They can be given by hand if the file's header is not read</td></tr>
+  </table>
+  <p class="result"><b>Result.</b> Two or three files of the same area, each with four images: the height and the error channel, trace and retrace.</p>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>2</span></div>
+</section>
+
+<!-- 3 · step 2 -->
+<section class="page">
+  <div class="run"><span>SOP-02 Calibrate the twin</span><span>Step 2 of 4</span></div>
+  <div class="step">Step 2</div>
+  <h2>Check that a file is read correctly</h2>
+  <div class="note caution"><b>Caution.</b> The reader has not yet been run on a file saved by a real instrument, so the first inspection is also the test of the reader.</div>
+  <pre><code>node tools/calibrate.mjs /path/to/one-scan.spm --inspect</code></pre>
+  <p>Compare what it prints with NanoScope for the same file:</p>
+  <ol class="proc">
+    <li>The mode, scan size, scan rate and both gains. Each is printed with the header line it came from.</li>
+    <li>The line <code>height range as read</code>. It must equal the height range NanoScope shows for the raw image. If it differs, the scaling was misread: stop and report the output.</li>
+    <li>Any line starting <code>assumed:</code>. It names a setting the file did not hold, for example the mode or the free amplitude.</li>
+  </ol>
+  <p>A setting that is missing or wrong is given on the command line. The numbers below are examples of the form, not recommended values.</p>
+  <table class="t">
+    <tr><th style="width:2.2in">Setting</th><th>Option</th></tr>
+    <tr><td>Mode</td><td><code>--mode tapping</code>, <code>--mode contact</code> or <code>--mode pft</code></td></tr>
+    <tr><td>Gains</td><td><code>--igain 2 --pgain 5</code></td></tr>
+    <tr><td>Scan rate</td><td><code>--rate 1</code> (Hz)</td></tr>
+    <tr><td>Free amplitude and setpoint</td><td><code>--free-amplitude 50</code> (nm), <code>--setpoint-ratio 0.7</code></td></tr>
+    <tr><td>Force setpoint</td><td><code>--force 5</code> (nN)</td></tr>
+    <tr><td>Probe calibration</td><td><code>--sensitivity 60</code> (nm/V), <code>--spring-constant 40</code> (N/m)</td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>3</span></div>
+</section>
+
+<!-- 4 · steps 3 and 4 -->
+<section class="page">
+  <div class="run"><span>SOP-02 Calibrate the twin</span><span>Steps 3 and 4 of 4</span></div>
+  <div class="step">Step 3</div>
+  <h2>Fit from the command line</h2>
+  <pre><code>node tools/calibrate.mjs /path/to/scans/*.spm --out my-afm.json</code></pre>
+  <table class="t">
+    <tr><th style="width:2.5in">Line printed</th><th>Meaning</th><th>What to look for</th></tr>
+    <tr><td><code>the twin reproduces N % of the measured trace − retrace difference</code></td><td>How well the fitted twin explains the scan</td><td>90 % or more. Below that the fit is rough and is left out when firmer fits exist</td></tr>
+    <tr><td><code>gain scale: X (… fits about as well from a to b)</code></td><td>The result and the range that fits nearly as well</td><td>A narrow range</td></tr>
+    <tr><td><code>gain scale: X or more</code></td><td>Only a lower limit was found: the instrument tracked too well to show a lag</td><td>Scan faster or with lower gains and fit again</td></tr>
+    <tr><td><code>the loop's own estimate</code></td><td>The second estimate</td><td>Close to the first</td></tr>
+    <tr><td><code>height noise: … at most</code></td><td>Only one direction was in the file, so surface roughness is included</td><td>Save both directions next time</td></tr>
+    <tr><td>A note that the scans differ</td><td>Two scans gave gain scales more than 1.6 times apart</td><td>Find out which scan is off before using the result</td></tr>
+  </table>
+  <p class="result"><b>Result.</b> The file given after <code>--out</code> is the calibrated instrument profile.</p>
+
+  <div class="step" style="margin-top:14pt">Step 4</div>
+  <h2>Fit in the exhibit</h2>
+  <ol class="proc">
+    <li>Open <b>Digital twin</b>, then <b>Measured scans…</b>.</li>
+    <li>Press <b>Choose files…</b> and select the scans. Each gets a card and is fitted within seconds.</li>
+    <li>On a card, open <b>What was read from the file</b>. If a gain is missing or wrong, type it as the instrument showed it and press <b>Fit again</b>.</li>
+    <li>Read the plot on each card (Fig. 1, next page). It shows one line: the measured trace and retrace, and the twin's at the fitted gain scale. The twin's pair should open and close where the measured pair does.</li>
+    <li>In the <b>Calibration</b> card, read the gain scale and the height noise, and any warning under them.</li>
+    <li>Press <b>Apply to the instrument profile</b>. The twin now uses the fitted values.</li>
+    <li>Press <b>Export this profile</b> to keep them as a file (<code>afm-view-profile-calibrated.json</code>).</li>
+  </ol>
+  <p><b>Scan this surface in the twin</b> puts the measured surface on the twin's stage at the scan's own settings.</p>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>4</span></div>
+</section>
+
+<!-- 5 · acceptance and record -->
+<section class="page">
+  <div class="run"><span>SOP-02 Calibrate the twin</span><span>Accept or repeat</span></div>
+  <h2>Accept or repeat</h2>
+  <p class="lede">Accept the calibration when all three are true. Otherwise take new scans (step 1) and fit again.</p>
+  <div class="side" style="grid-template-columns:1fr 3.4in">
+    <div>
+      <ul class="check">
+        <li>At least one scan is fitted without being marked rough</li>
+        <li>The scans agree on the gain scale within a factor of 1.6</li>
+        <li>The plotted lines of the twin follow the measured ones</li>
+      </ul>
+      <p>Expect the gain scale to come out slightly low. On generated TappingMode scans with a true value of 0.50, the fit returned 0.43 to 0.47.</p>
+      <div class="note"><b>Open question.</b> Whether one gain scale holds across modes and probe types has not been measured. Until it has, fit each mode and each probe type separately, and fit again after a scanner service.</div>
+    </div>
+    <figure class="fig ui"><img src="fig/measured_fit.jpg" alt=""><figcaption><b>Fig. 1.</b> A fitted scan and the Calibration card. The two scans here were generated by a twin with a gain scale of 0.50 and 80 pm of noise; the fit returned 0.46 and about 105 pm.</figcaption></figure>
+  </div>
+  <h2 style="margin-top:16pt">Record</h2>
+  <table class="t">
+    <tr><th></th><th>Item</th><th>Value</th></tr>
+    <tr><td class="box"></td><td>Scan files, mode, probe</td><td>________________________________</td></tr>
+    <tr><td class="box"></td><td>Height range as read equals NanoScope's</td><td>Y / N</td></tr>
+    <tr><td class="box"></td><td>Settings assumed or given by hand</td><td>________________________________</td></tr>
+    <tr><td class="box"></td><td>Gain scale, and the range that fits as well</td><td>______ ( ______ to ______ )</td></tr>
+    <tr><td class="box"></td><td>Height noise</td><td>______ pm RMS</td></tr>
+    <tr><td class="box"></td><td>Profile file</td><td>________________________________</td></tr>
+  </table>
+  <div class="foot"><span>Probing with a Tip · AFM-view</span><span>5</span></div>
+</section>
+
+<!-- 6 · back cover -->
+<section class="page back">
+  <h2 style="font-size:32pt;margin-bottom:12pt">Open Measured scans</h2>
+  <p class="lede" style="color:#c3d3e1">The link opens AFM-view. Open Digital twin in the controls, then Measured scans…. Files stay in the browser.</p>
+  <div style="display:flex;gap:22pt;align-items:center;margin:22pt 0 28pt">
+    <div class="qr" id="qr"></div>
+    <div>
+      <p style="margin:0 0 4pt;color:#9fb4c6">AFM-view</p>
+      <p style="font-size:11pt;margin:0 0 10pt"><a id="link" href=""></a></p>
+      <p style="color:#9fb4c6;margin:0">A computer is best: the fit runs in the browser.</p>
+    </div>
+  </div>
+  <div class="cols3">
+    <div><h3>The command</h3><p>tools/calibrate.mjs in the repository. It reads NanoScope images (.spm, .000…) and AFM-view data (.npz).</p></div>
+    <div><h3>Related procedures</h3><p>SOP-01 Connect the twin to the AFM. SOP-03 Find faster settings.</p></div>
+    <div><h3>What was tested</h3><p>The reader and the fit, on generated scan files with a known gain scale. Not yet on a scan saved by an instrument.</p></div>
+  </div>
+  <div class="fine">
+    <div>SOP-02 Calibrate the twin, draft 1, December 2026<br>Results from the twin are predictions, not measurements.<br>© 2026 Roberto dos Reis</div>
+    <div class="logo">Probing with a Tip<small>AFM-view · Advanced-EM</small></div>
+  </div>
+</section>
+
+<script>
+  const url = 'https://advanced-em.github.io/AFM-view/';
+  const a = document.getElementById('link'); a.href = url; a.textContent = url.replace('https://', '');
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch { /* offline: link only */ }
+</script>
+</body>
+</html>
