@@ -112,9 +112,25 @@ export const ANALYSES = {
       let floor = 0; for (let i = 0; i < 20; i++) floor += (t.psd[i] + t.psd[n - 1 - i]) / 40;
       let area = 0, pk = 0, ip = 0; const df = t.f[1] - t.f[0];
       for (let i = 0; i < n; i++) { const v = t.psd[i] - floor * 0.9; area += Math.max(0, v) * df; if (t.psd[i] > pk) { pk = t.psd[i]; ip = i; } }
-      // width at half power gives Q; the Lorentzian tails outside the window hold part of the area
+      // the width at half power, read off the noisy bins, is a first estimate: the highest bin overstates the peak, so it reads narrow
       let l = ip, r = ip; while (l > 0 && t.psd[l] - floor > (pk - floor) / 2) l--; while (r < n - 1 && t.psd[r] - floor > (pk - floor) / 2) r++;
-      const f0 = t.f[ip], Q = f0 / Math.max(df, t.f[r] - t.f[l]), z2 = area * s * s * 1.07, k = P.KT / z2, tr = sim.truth();
+      let f0 = t.f[ip], Q = f0 / Math.max(df, t.f[r] - t.f[l]);
+      // fit the oscillator's line over about one width each side of the peak: 1/PSD is a parabola in x = (f/f_peak)² − 1.
+      // The noise is proportional to the PSD, so each bin is weighted by its PSD squared.
+      const W = Math.max(4, r - l), m = [0, 0, 0, 0, 0], b = [0, 0, 0];
+      for (let i = Math.max(0, ip - W); i <= Math.min(n - 1, ip + W); i++) {
+        const v = (t.psd[i] - floor) / (pk - floor); if (!(v > 0)) continue;
+        const x = (t.f[i] / f0) ** 2 - 1, w = v * v;
+        for (let j = 0, xj = 1; j < 5; j++, xj *= x) { m[j] += w * xj; if (j < 3) b[j] += v * xj; }
+      }
+      const det = (a, c, e, g, h, o, u, y, z) => a * (h * z - o * y) - c * (g * z - o * u) + e * (g * y - h * u);
+      const D = det(m[0], m[1], m[2], m[1], m[2], m[3], m[2], m[3], m[4]);
+      const c0 = det(b[0], m[1], m[2], b[1], m[2], m[3], b[2], m[3], m[4]) / D, c1 = det(m[0], b[0], m[2], m[1], b[1], m[3], m[2], b[2], m[4]) / D, c2 = det(m[0], m[1], b[0], m[1], m[2], b[1], m[2], m[3], b[2]) / D;
+      // 1/PSD ∝ (1 − ρ(1 + x))² + ρ(1 + x)/Q², with ρ = (f_peak/f0)²
+      const rho = 1 / Math.sqrt(1 + (c0 - c1) / c2), q2 = (rho * c1) / c2 + 2 * (1 - rho);
+      if (c2 > 0 && rho > 0.9 && rho < 1.1 && q2 > 0) { f0 /= Math.sqrt(rho); Q = 1 / Math.sqrt(q2); }
+      // the Lorentzian tails outside the window hold part of the area
+      const z2 = area * s * s * 1.07, k = P.KT / z2, tr = sim.truth();
       return { rows: [row('Resonance', f0, 'kHz', tr.f0, 2), row('Q', Q, '', tr.Q, 0), row('Spring constant', k, 'N/m', tr.k, 3)], values: { f0_kHz: f0, Q, k_N_m: k },
         note: `Equipartition: ½k⟨z²⟩ = ½k_BT, with the deflection in nm through the sensitivity in use (${s.toFixed(1)} nm/V). A wrong sensitivity gives a wrong k (as its square): calibrate the sensitivity on a hard surface first.`, apply: { calK: +k.toFixed(4) } };
     },

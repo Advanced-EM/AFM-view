@@ -14,7 +14,7 @@ for (const probe of ['tap300', 'tap150', 'contact']) {
   S.calS = p.invols;
   const a = run(S, sim, 'calibrate_probe');
   ok(within(a.values.k_N_m, p.k, 0.1), `calibrate_probe (${probe}, true sensitivity): k ${a.values.k_N_m.toFixed(3)} N/m (true ${p.k.toFixed(3)}, ${pct(a.values.k_N_m, p.k)}; label ${p.kNom})`);
-  ok(within(a.values.f0_kHz, p.f0, 0.005) && within(a.values.Q, p.Q, 0.25), `calibrate_probe (${probe}): f0 ${a.values.f0_kHz.toFixed(2)} kHz (true ${p.f0.toFixed(2)}), Q ${a.values.Q.toFixed(0)} (true ${p.Q.toFixed(0)})`);
+  ok(within(a.values.f0_kHz, p.f0, 0.002) && within(a.values.Q, p.Q, 0.15), `calibrate_probe (${probe}): f0 ${a.values.f0_kHz.toFixed(2)} kHz (true ${p.f0.toFixed(2)}), Q ${a.values.Q.toFixed(0)} (true ${p.Q.toFixed(0)})`);
   // with the box sensitivity the answer is off by its square
   S.calS = null;
   const b = analyze(sim, S, 'calibrate_probe'), want = p.k * (p.invols / p.sNom) ** 2;
@@ -69,7 +69,8 @@ for (const probe of ['tap150', 'ptir', 'scanasyst', 'contact']) {
   O.modeState(S, sim, 'pft');
   const op = run(S, sim, 'measure_modulus').values;
   ok(S.spec === 'blend' && within(S.calS, p.invols, 0.05) && within(S.calK, p.k, 0.1), `operator's calibration: sensitivity ${pct(S.calS, p.invols)}, spring constant ${pct(S.calK, p.k)}; PeakForce loads the blend again`);
-  ok(within(op.E_stiff_GPa, ps, 0.25), `measure_modulus after the operator's calibration: PS ${op.E_stiff_GPa.toFixed(2)} GPa (${pct(op.E_stiff_GPa, ps)})`);
+  // about 23 % high (±1 % from one thermal tune to the next): 13 % is the nominal tip radius, the rest the sensitivity read 2.4 % high on the grating, squared in the spring constant
+  ok(within(op.E_stiff_GPa, ps, 0.3) && Math.abs(op.E_stiff_GPa / ps - 1) < 0.5 * Math.abs(un.E_stiff_GPa / ps - 1), `measure_modulus after the operator's calibration: PS ${op.E_stiff_GPa.toFixed(2)} GPa (${pct(op.E_stiff_GPa, ps)})`);
 }
 
 // ---------------------------------------------------------------- particles, oxide, magnetic tracks
